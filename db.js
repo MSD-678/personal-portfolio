@@ -11,7 +11,8 @@ import {
     query,
     serverTimestamp,
     setDoc,
-    updateDoc
+    updateDoc,
+    writeBatch
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {
     getAuth,
@@ -37,30 +38,20 @@ const app = initializeApp(firebaseConfig);
 const firestore = getFirestore(app);
 const auth = getAuth(app);
 const adminEmail = 'chmokshitha7@gmail.com';
-const githubReposUrl = 'https://api.github.com/users/MSD-678/repos?sort=updated&per_page=15';
-let githubRepositoriesPromise;
 const blockedProjectTerms = [
     new RegExp(`\\b${String.fromCharCode(101, 115, 112)}(?:32)?\\b`, 'i'),
     new RegExp(`\\b${String.fromCharCode(101, 110, 110, 111, 108)}\\b`, 'i'),
     new RegExp(`\\b${String.fromCharCode(98, 97, 114, 99, 111, 100, 101)}s?\\b`, 'i'),
     new RegExp(`\\b${String.fromCharCode(116, 111, 117, 99, 104)}\\s+${String.fromCharCode(105, 110, 116, 101, 114, 102, 97, 99, 101)}\\b`, 'i')
 ];
-const repositoryDescriptions = {
-    secure_login_app: 'Authentication demo focused on sign-in flows and protected account access.',
-    VulnerabilityScanner: 'Explores ways to identify and review common software security issues.',
-    plant: 'Uses classical machine learning to identify plant diseases and suggest suitable fertilizers.',
-    'phishing-email-detection': 'Classifies email samples using TF-IDF features and a Naive Bayes model.',
-    Subject406: 'A game-development learning project, as documented in the repository.',
-    'binary-to-decimal-converter': 'Converts binary values into their decimal equivalents.',
-    Password_Strength_Analyzer: 'Evaluates password strength and gives feedback for stronger credentials.'
-};
-const defaultSiteContent = {
+const initialSiteContent = {
     profile: {
         name: 'Mokshitha Ch',
         bio: 'B.E. Computer Science & Engineering student at R.M.D. Engineering College.',
         githubUrl: 'https://github.com/MSD-678',
         linkedinUrl: 'https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/',
-        liveRenderUrl: window.location.origin
+        liveRenderUrl: window.location.origin,
+        photoUrl: 'mokshitha.jpg'
     },
     education: {
         entries: [
@@ -102,13 +93,20 @@ const defaultSiteContent = {
         ]
     },
     personalDetails: {
+        locationDetails: 'Chennai / Tiruvallur District, Tamil Nadu & Nellore District, Andhra Pradesh, India',
         hostelDetails: 'Room 406, RMD Girls Hostel',
-        homeDetails: 'Manubolu'
+        homeDetails: 'Manubolu',
+        email: 'chmokshitha7@gmail.com',
+        phoneRequestLabel: 'Request Number via Email',
+        phoneRequestSubject: 'Contact Number Request - Portfolio',
+        phoneRequestBody: 'Hi Mokshitha,\n\nI visited your portfolio and would like to request your contact number.\n\nName: \nReason: ',
+        contactRequestMessage: 'Hi Mokshitha, I would like to request your phone number for...',
+        contactPrompt: 'Send a message using the form below.'
     }
 };
-const defaultProjects = [
+const initialProjects = [
     {
-        id: 'default-dynamic-cloud-backed-developer-portfolio',
+        id: 'initial-dynamic-cloud-backed-developer-portfolio',
         title: 'Dynamic Cloud-Backed Developer Portfolio',
         category: 'featured',
         problem: 'Refactored a static template into a modular, database-driven portfolio featuring real-time Firestore content management, owner-only Google Sign-In admin controls, and a visitor contact inbox deployed on Render.',
@@ -119,20 +117,20 @@ const defaultProjects = [
             { label: 'GitHub Profile', url: 'https://github.com/MSD-678' }
         ],
         order: 1,
-        source: 'default'
+        source: 'firestore'
     },
     {
-        id: 'default-student-grade-management-system',
+        id: 'initial-student-grade-management-system',
         title: 'Student Grade Management System',
         category: 'experience',
         problem: 'Implemented a Java grade analytics and record management application leveraging HashMap for O(1) student lookups and TreeMap for automatically sorted performance rankings.',
         techStack: 'Java, HashMap, TreeMap, Data Structures',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
         order: 1,
-        source: 'default'
+        source: 'firestore'
     },
     {
-        id: 'default-smart-automated-self-billing-shopping-cart',
+        id: 'initial-smart-automated-self-billing-shopping-cart',
         title: 'Smart Automated Self-Billing Shopping Cart',
         category: 'hold',
         problem: 'Prototyped an automated self-checkout cart paired with a Flutter mobile app for QR cart pairing, live Firebase Realtime Database bill synchronization, RFID identification, and multi-point HX711 load cell weight verification.',
@@ -140,10 +138,10 @@ const defaultProjects = [
         techStack: 'Flutter, Dart, Firebase Realtime DB, Firebase Auth, HX711 Load Cells, RFID',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
         order: 1,
-        source: 'default'
+        source: 'firestore'
     },
     {
-        id: 'default-3d-first-person-survival-shooter-prototype',
+        id: 'initial-3d-first-person-survival-shooter-prototype',
         title: '3D First-Person Survival Shooter Prototype',
         category: 'hold',
         problem: 'Designed custom 3D environment assets in Blender and implemented core first-person movement, combat mechanics, and level workflows in Unreal Engine.',
@@ -151,44 +149,36 @@ const defaultProjects = [
         techStack: 'Unreal Engine, Blender, 3D Asset Modeling',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
         order: 2,
-        source: 'default'
+        source: 'firestore'
     }
 ];
+const offlineFallback = {
+    profile: { name: 'Portfolio', bio: 'Portfolio content is unavailable while offline.' },
+    education: { entries: [] },
+    skills: { categories: [] },
+    personalDetails: {},
+    projects: [],
+    certifications: [],
+    offline: true
+};
 
-function isAllowedProject(project) {
-    const stack = Array.isArray(project.techStack)
-        ? project.techStack.join(' ')
-        : String(project.techStack ?? project.stack ?? '');
-    const links = Array.isArray(project.links)
-        ? project.links.filter(link => link && typeof link === 'object').map(link => link.label)
-        : [];
-    const searchableText = [project.title, project.problem, project.holdReason, stack, ...links].join(' ');
-    return !blockedProjectTerms.some(pattern => pattern.test(searchableText));
+function containsBlockedContent(value) {
+    if (typeof value === 'string') {
+        return blockedProjectTerms.some(pattern => pattern.test(value));
+    }
+    if (Array.isArray(value)) {
+        return value.some(containsBlockedContent);
+    }
+    if (value && typeof value === 'object') {
+        return Object.entries(value).some(([key, entry]) =>
+            containsBlockedContent(key) || containsBlockedContent(entry)
+        );
+    }
+    return false;
 }
 
-function normalizeProject(project, fallback = {}) {
-    const category = ['featured', 'experience', 'hold'].includes(project.category)
-        ? project.category
-        : fallback.category || 'experience';
-    const legacyLinks = [
-        project.githubUrl && { label: 'GitHub', url: project.githubUrl },
-        (project.liveUrl || project.demoUrl) && { label: 'Live Demo', url: project.liveUrl || project.demoUrl }
-    ].filter(Boolean);
-    return {
-        ...fallback,
-        ...project,
-        category,
-        techStack: project.techStack !== undefined
-            ? project.techStack
-            : project.stack ?? fallback.techStack ?? '',
-        liveUrl: project.liveUrl !== undefined
-            ? project.liveUrl
-            : project.demoUrl || fallback.liveUrl || '',
-        links: project.links !== undefined
-            ? project.links
-            : fallback.links || legacyLinks,
-        holdReason: project.holdReason ?? fallback.holdReason ?? ''
-    };
+function isAllowedProject(project) {
+    return !containsBlockedContent(project);
 }
 
 function projectsMatch(first, second) {
@@ -210,38 +200,6 @@ function projectsMatch(first, second) {
 }
 
 export const isFirebaseConfigured = () => true;
-
-export function getDefaultSiteContent() {
-    return JSON.parse(JSON.stringify(defaultSiteContent));
-}
-
-export function getDefaultProjects() {
-    return defaultProjects.map(project => ({
-        ...project,
-        links: project.links.map(link => ({ ...link }))
-    }));
-}
-
-function getGithubRepositories() {
-    if (!githubRepositoriesPromise) {
-        githubRepositoriesPromise = fetch(githubReposUrl, {
-            headers: { Accept: 'application/vnd.github+json' }
-        }).then(async response => {
-            if (!response.ok) {
-                throw new Error(`GitHub repositories request failed (${response.status}).`);
-            }
-            const repositories = await response.json();
-            if (!Array.isArray(repositories)) {
-                throw new Error('GitHub returned an invalid repository list.');
-            }
-            return repositories;
-        }).catch(error => {
-            githubRepositoriesPromise = undefined;
-            throw error;
-        });
-    }
-    return githubRepositoriesPromise;
-}
 
 export async function loginAdmin() {
     const provider = new GoogleAuthProvider();
@@ -285,122 +243,124 @@ function requireAdmin() {
 }
 
 export async function getProjects() {
-    const projectsQuery = query(
-        collection(firestore, 'projects'),
-        orderBy('order', 'asc')
-    );
-    const [snapshot, repositories] = await Promise.all([
-        getDocs(projectsQuery),
-        getGithubRepositories()
-    ]);
-
-    const savedProjects = snapshot.docs.map(document => ({
-        id: document.id,
-        ...document.data(),
-        source: 'firestore'
-    }));
-
-    const projectRecords = [];
-    const matchedDefaultIds = new Set();
-    for (const savedProject of savedProjects) {
-        const fallback = defaultProjects.find(project =>
-            !matchedDefaultIds.has(project.id) && projectsMatch(project, savedProject)
-        );
-        const project = normalizeProject(savedProject, fallback);
-        if (!isAllowedProject(project)) continue;
-        if (fallback) matchedDefaultIds.add(fallback.id);
-        if (!projectRecords.some(existing => projectsMatch(existing, project))) {
-            projectRecords.push(project);
-        }
-    }
-
-    for (const project of defaultProjects) {
-        if (!matchedDefaultIds.has(project.id) &&
-            isAllowedProject(project) &&
-            !projectRecords.some(existing => projectsMatch(existing, project))) {
-            projectRecords.push(project);
-        }
-    }
-
-    const highestOrder = projectRecords.reduce((highest, project) => {
-        const order = Number(project.order);
-        return Number.isFinite(order) ? Math.max(highest, order) : highest;
-    }, 0);
-    const publicProjects = [];
-    for (const repository of repositories) {
-        if (!repository.name || repository.name.toLowerCase() === 'personal-portfolio') continue;
-
-        const title = String(repository.name)
-            .replace(/([a-z])([A-Z])/g, '$1 $2')
-            .replace(/[-_]+/g, ' ')
-            .replace(/\b\w/g, character => character.toUpperCase());
-        const description = String(repository.description || '').trim();
-        const project = {
-            id: `github-${repository.id}`,
-            title,
-            category: 'experience',
-            problem: description.length > 12
-                ? description
-                : repositoryDescriptions[repository.name] || `Source and implementation details for ${title}.`,
-            techStack: [
-                repository.language,
-                ...(Array.isArray(repository.topics) ? repository.topics : [])
-            ].filter(Boolean),
-            links: [
-                repository.html_url && { label: 'GitHub Repo', url: repository.html_url },
-                repository.homepage && { label: 'Live Demo', url: repository.homepage }
-            ].filter(Boolean),
-            githubUrl: repository.html_url,
-            liveUrl: repository.homepage || '',
-            order: highestOrder + publicProjects.length + 1,
-            source: 'github'
+    const snapshot = await getDocs(collection(firestore, 'projects'));
+    const projects = snapshot.docs.map(document => {
+        const data = document.data();
+        const legacyLinks = [
+            data.githubUrl && { label: 'GitHub', url: data.githubUrl },
+            (data.liveUrl || data.demoUrl) && { label: 'Live Demo', url: data.liveUrl || data.demoUrl }
+        ].filter(Boolean);
+        return {
+            ...data,
+            id: document.id,
+            source: 'firestore',
+            category: ['featured', 'experience', 'hold'].includes(data.category) ? data.category : 'experience',
+            techStack: data.techStack ?? data.stack ?? '',
+            links: data.links ?? legacyLinks,
+            holdReason: data.holdReason || ''
         };
-        if (!isAllowedProject(project) ||
-            projectRecords.some(existing => projectsMatch(existing, project)) ||
-            publicProjects.some(existing => projectsMatch(existing, project))) {
-            continue;
-        }
-        publicProjects.push(project);
-    }
+    }).filter(isAllowedProject);
 
-    return [...projectRecords, ...publicProjects];
+    return projects
+        .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0))
+        .filter((project, index, allProjects) =>
+            !allProjects.slice(0, index).some(existing => projectsMatch(existing, project))
+        );
 }
 
 export async function getCertifications() {
     const snapshot = await getDocs(collection(firestore, 'certifications'));
-    return snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+    return snapshot.docs
+        .map(document => ({ id: document.id, ...document.data() }))
+        .filter(certification => !containsBlockedContent(certification));
 }
 
 export async function fetchSiteContent() {
-    const sectionKeys = Object.keys(defaultSiteContent);
+    const sectionKeys = Object.keys(initialSiteContent);
     const snapshots = await Promise.all(sectionKeys.map(sectionKey =>
         getDoc(doc(firestore, 'siteContent', sectionKey))
     ));
-    return Object.fromEntries(sectionKeys.map((sectionKey, index) => [
-        sectionKey,
-        {
-            ...defaultSiteContent[sectionKey],
-            ...(snapshots[index].exists() ? snapshots[index].data() : {})
-        }
-    ]));
+    return Object.fromEntries(sectionKeys.map((sectionKey, index) => {
+        const data = snapshots[index].exists() ? snapshots[index].data() : null;
+        return [sectionKey, data && !containsBlockedContent(data) ? data : null];
+    }));
+}
+
+export async function fetchPortfolioData() {
+    try {
+        const [siteContent, projects, certifications] = await Promise.all([
+            fetchSiteContent(),
+            getProjects(),
+            getCertifications()
+        ]);
+        return { siteContent, projects, certifications };
+    } catch (error) {
+        console.error('Firestore portfolio content request failed; using offline content.', error);
+        return {
+            ...JSON.parse(JSON.stringify(offlineFallback)),
+            loadError: error.message || 'Firestore content could not be loaded.'
+        };
+    }
 }
 
 export async function saveSiteSection(sectionKey, data) {
     requireAdmin();
-    if (!Object.prototype.hasOwnProperty.call(defaultSiteContent, sectionKey)) {
+    if (!Object.prototype.hasOwnProperty.call(initialSiteContent, sectionKey)) {
         throw new Error('Unknown site content section.');
+    }
+    if (containsBlockedContent(data)) {
+        throw new Error('This content cannot be published.');
     }
     await setDoc(doc(firestore, 'siteContent', sectionKey), data);
 }
 
+export async function seedDataToCloud() {
+    requireAdmin();
+    if (containsBlockedContent(initialSiteContent) || containsBlockedContent(initialProjects)) {
+        throw new Error('Initial content failed the publication filter.');
+    }
+
+    const sectionKeys = Object.keys(initialSiteContent);
+    const [siteSnapshots, projectSnapshot] = await Promise.all([
+        Promise.all(sectionKeys.map(sectionKey => getDoc(doc(firestore, 'siteContent', sectionKey)))),
+        getDocs(collection(firestore, 'projects'))
+    ]);
+    const batch = writeBatch(firestore);
+    const seededSections = [];
+    for (const [index, sectionKey] of sectionKeys.entries()) {
+        const sectionData = siteSnapshots[index].data() || {};
+        if (siteSnapshots[index].exists() && Object.keys(sectionData).length > 0) continue;
+        batch.set(doc(firestore, 'siteContent', sectionKey), initialSiteContent[sectionKey]);
+        seededSections.push(sectionKey);
+    }
+
+    const seededProjects = [];
+    if (projectSnapshot.empty) {
+        for (const project of initialProjects) {
+            const { id, source, ...projectData } = project;
+            batch.set(doc(firestore, 'projects', id), projectData);
+            seededProjects.push(project.title);
+        }
+    }
+
+    if (seededSections.length || seededProjects.length) {
+        await batch.commit();
+    }
+    return { seededSections, seededProjects };
+}
+
 export async function saveProject(id, data) {
     requireAdmin();
+    const legacyLinks = [
+        data.githubUrl && { label: 'GitHub', url: data.githubUrl },
+        (data.liveUrl || data.demoUrl) && { label: 'Live Demo', url: data.liveUrl || data.demoUrl }
+    ].filter(Boolean);
     const links = Array.isArray(data.links)
         ? data.links
             .filter(link => link && typeof link === 'object')
             .map(link => ({ label: String(link.label || '').trim(), url: String(link.url || '').trim() }))
             .filter(link => link.label && link.url)
-        : normalizeProject(data).links;
+        : legacyLinks;
     const githubUrl = data.githubUrl ||
         links.find(link => /github/i.test(link.label))?.url || '';
     const liveUrl = data.liveUrl || data.demoUrl ||
@@ -438,6 +398,9 @@ export async function removeProject(id) {
 
 export async function saveCertification(id, data) {
     requireAdmin();
+    if (containsBlockedContent(data)) {
+        throw new Error('This content cannot be published.');
+    }
     if (id) {
         await updateDoc(doc(firestore, 'certifications', id), data);
         return id;
@@ -458,7 +421,9 @@ export async function fetchMessages() {
         orderBy('createdAt', 'desc')
     );
     const snapshot = await getDocs(messagesQuery);
-    return snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+    return snapshot.docs
+        .map(document => ({ id: document.id, ...document.data() }))
+        .filter(message => !containsBlockedContent(message));
 }
 
 export async function removeMessage(id) {
@@ -475,6 +440,9 @@ export async function saveMessage({ name, emailOrLinkedIn, message }) {
 
     if (!submission.name || !submission.emailOrLinkedIn || !submission.message) {
         throw new Error('Name, email or LinkedIn, and message are required.');
+    }
+    if (containsBlockedContent(submission)) {
+        throw new Error('This message cannot be submitted.');
     }
 
     await addDoc(collection(firestore, 'messages'), {

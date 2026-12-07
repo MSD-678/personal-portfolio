@@ -4,29 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f8f9fa">
-    <title>Mokshitha Ch | Student Portfolio</title>
+    <title>Portfolio</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
         <div class="profile-details">
-            <p class="eyebrow">STUDENT PORTFOLIO</p>
-            <h1 id="profileName">Mokshitha Ch</h1>
-            <address>
-                <p id="profileBio">B.E. Computer Science &amp; Engineering student at R.M.D. Engineering College.</p>
-                <p>Tiruvallur / Chennai, Tamil Nadu, India</p>
-                <p><a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></p>
-                <!-- Add resume.pdf to this folder when the PDF is ready. -->
-                <p><a class="resume-btn" href="resume.pdf" download>Download Resume (PDF)</a></p>
-            </address>
-            <div class="profile-quick-links" id="profileQuickLinks">
-                <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="">Live Portfolio</a>
+            <div id="profileSkeleton" class="profile-skeleton loading-skeleton" aria-hidden="true">
+                <span class="skeleton-line skeleton-eyebrow"></span>
+                <span class="skeleton-line skeleton-title"></span>
+                <span class="skeleton-line skeleton-copy"></span>
+                <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+                <span class="skeleton-line skeleton-links"></span>
             </div>
-            <button type="button" class="admin-action profile-edit" id="editProfileButton" data-action="edit-profile" hidden>Edit Profile</button>
+            <div id="profileContent" hidden>
+                <p class="eyebrow">STUDENT PORTFOLIO</p>
+                <h1 id="profileName"></h1>
+                <p id="profileBio"></p>
+                <div class="profile-quick-links" id="profileQuickLinks"></div>
+                <p id="profileEmail" class="profile-email"></p>
+                <button type="button" class="admin-action profile-edit" id="editProfileButton" data-action="edit-profile" hidden>Edit Profile</button>
+            </div>
         </div>
-        <img src="mokshitha.jpg" alt="Mokshitha Ch" class="profile-pic" onerror="this.style.display='none'">
+        <img id="profilePicture" class="profile-pic" alt="Portfolio profile photo" hidden onerror="this.style.display='none'">
     </header>
     <nav class="nav-horizontal" aria-label="Portfolio sections">
         <button type="button" onclick="openSection('educationProfile')">Education Profile</button>
@@ -37,12 +37,27 @@
         <aside class="nav-vertical" id="sideNav" aria-label="Section details">
             <p class="sidebar-label">EXPLORE</p>
         </aside>
-        <main id="mainContent" aria-live="polite"></main>
+        <main id="mainContent" aria-live="polite">
+            <div id="contentSkeleton" class="content-skeleton loading-skeleton" aria-hidden="true">
+                <span class="skeleton-line skeleton-section-title"></span>
+                <div class="skeleton-card">
+                    <span class="skeleton-line skeleton-card-title"></span>
+                    <span class="skeleton-line skeleton-copy"></span>
+                    <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+                </div>
+                <div class="skeleton-card">
+                    <span class="skeleton-line skeleton-card-title"></span>
+                    <span class="skeleton-line skeleton-copy"></span>
+                </div>
+            </div>
+            <div id="contentView" hidden></div>
+        </main>
     </div>
     <footer>
-        <span>&copy; 2026 Mokshitha Ch</span>
+        <span>&copy; <span id="footerYear"></span> <span id="footerName"></span></span>
         <div class="admin-control">
             <button type="button" id="adminToggle" class="admin-toggle">Admin</button>
+            <button type="button" id="seedSyncButton" class="admin-action" hidden>Seed / Sync Data to Cloud</button>
             <span id="adminStatus" role="status" aria-live="polite"></span>
         </div>
     </footer>
@@ -52,123 +67,13 @@
             personalDetails: ['Address', 'Email', 'Phone', 'Contact', 'Inbox'],
             projects: ['Featured', 'Experience', 'On Hold']
         };
-        const contentData = {
-            Education: `
-                <section>
-                    <h3>B.E. in Computer Science and Engineering (CSE)</h3>
-                    <p><strong>2025–2029</strong> · Currently in 4th semester</p>
-                    <p><strong>Institution:</strong> R.M.D. Engineering College (Autonomous), R.S.M. Nagar, Kavaraipettai, Gummidipoondi Taluk, Tiruvallur District, Tamil Nadu – 601206</p>
-                    <h4>Semester-wise curriculum · Regulations 2024</h4>
-                    <ul class="semester-list">
-                        <li><strong>Semester 1</strong>
-                            <ul>
-                                <li>Matrices and Calculus</li>
-                                <li>Engineering Physics</li>
-                                <li>Problem Solving and Python Programming</li>
-                                <li>Programming in C</li>
-                                <li>Engineering Graphics</li>
-                                <li>Heritage of Tamils</li>
-                            </ul>
-                        </li>
-                        <li><strong>Semester 2</strong>
-                            <ul>
-                                <li>Linear Algebra and Applications</li>
-                                <li>Physics for Information Science</li>
-                                <li>Data Structures</li>
-                                <li>Java Programming</li>
-                            </ul>
-                        </li>
-                        <li><strong>Semester 3</strong>
-                            <ul>
-                                <li>Discrete Mathematics</li>
-                                <li>Computer Organization and Architecture (COA)</li>
-                                <li>Advanced Java Programming (AJP)</li>
-                                <li>Database Management Systems (DBMS)</li>
-                                <li>Operating Systems (OS)</li>
-                                <li>Universal Human Values II: Understanding Harmony</li>
-                                <li>Indian Constitution</li>
-                            </ul>
-                        </li>
-                        <li><strong>Semester 4 (ongoing)</strong>
-                            <ul>
-                                <li>Probability and Statistics</li>
-                                <li>Computer Networks (CN)</li>
-                                <li>Design and Analysis of Algorithms (DAA)</li>
-                                <li>Web Development Frameworks</li>
-                                <li>Professional Elective I</li>
-                            </ul>
-                        </li>
-                    </ul>
-                </section>
-                <hr>
-                <section>
-                    <h3>Senior Secondary · Class XII (CBSE)</h3>
-                    <p><strong>2025</strong> · Akshara Vidyalaya, Saraswathi Nagar, Yerra Gunta, NH-05, Nellore – 524320, Andhra Pradesh</p>
-                    <p><strong>Aggregate score:</strong> 82.2%</p>
-                </section>
-                <hr>
-                <section>
-                    <h3>Secondary School · Class X (CBSE)</h3>
-                    <p><strong>2023</strong> · Akshara Vidyalaya, Saraswathi Nagar, Yerra Gunta, NH-05, Nellore – 524320, Andhra Pradesh</p>
-                    <p><strong>Aggregate score:</strong> 81.6%</p>
-                </section>`,
-            Skills: `
-                <h3>Programming languages</h3>
-                <ul><li>Java</li><li>Python</li><li>C</li><li>C++</li><li>Arduino C++</li><li>JavaScript</li></ul>
-                <hr>
-                <h3>Web technologies</h3>
-                <ul><li>HTML5</li><li>CSS3</li><li>Adaptive Web Design</li></ul>
-                <hr>
-                <h3>Hardware and IoT</h3>
-                <ul><li>Microcontroller prototyping</li><li>RFID systems</li><li>Sensor integration</li></ul>
-                <hr>
-                <h3>Developer tools and cloud</h3>
-                <ul><li>Visual Studio Code</li><li>Git and GitHub</li><li>Render (web hosting and deployment)</li><li>Blender</li><li>Unreal Engine</li></ul>`,
-            Certifications: '<div id="certificationsList"></div>',
-            Address: `
-                <h3>Location</h3>
-                <p>Chennai / Tiruvallur District, Tamil Nadu &amp; Nellore District, Andhra Pradesh, India</p>
-                <hr>
-                <p>Specific address details are not published for privacy.</p>`,
-            Email: `
-                <h3>Profiles and contact</h3>
-                <ul>
-                    <li><strong>Email:</strong> <a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></li>
-                    <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/" target="_blank" rel="noopener noreferrer">linkedin.com/in/chereddy-mokshitha-reddy-7ab800411</a></li>
-                    <li><strong>GitHub:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">github.com/MSD-678</a></li>
-                    <li><strong>Cloud deployments:</strong> <a href="https://render.com" target="_blank" rel="noopener noreferrer">Render</a> · Hosting for live web applications and prototypes</li>
-                </ul>`,
-            Phone: `
-                <h3>Phone</h3>
-                <p><a class="request-number-button" href="mailto:chmokshitha7@gmail.com?subject=Contact%20Number%20Request%20-%20Portfolio&amp;body=Hi%20Mokshitha%2C%0A%0AI%20visited%20your%20portfolio%20and%20would%20like%20to%20request%20your%20contact%20number.%0A%0AName%3A%20%0AReason%3A%20">Request Number via Email</a></p>
-                <p><a href="#personalDetails/Contact" onclick="openContactRequest(event)">Or send via Contact Form</a></p>`,
-            Contact: `
-                <p>Send a message using the form below.</p>
-                <form id="contactForm" class="contact-form">
-                    <label for="contactName">Name</label>
-                    <input id="contactName" name="name" type="text" autocomplete="name" required maxlength="120">
-                    <label for="contactEmail">Email / LinkedIn</label>
-                    <input id="contactEmail" name="emailOrLinkedIn" type="text" autocomplete="email" required maxlength="320">
-                    <label for="contactMessage">Message</label>
-                    <textarea id="contactMessage" name="message" rows="5" required maxlength="5000"></textarea>
-                    <button class="contact-submit" type="submit">
-                        <span class="loading-spinner" aria-hidden="true"></span>
-                        <span class="submit-label">Send message</span>
-                    </button>
-                    <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
-                </form>`,
-            Inbox: '<div id="messagesList"></div>',
-            Featured: '<div class="project-list"></div>',
-            Experience: `
-                <p class="project-experience-intro">Academic, systems, and open-source work in chronological order.</p>
-                <div class="project-list"></div>`,
-            'On Hold': '<div class="project-list"></div>'
-        };
-
         let isAdmin = false;
         let currentSection = 'educationProfile';
         let currentItem = 'Education';
         let siteContent = null;
+        let projects = [];
+        let certifications = [];
+        let contentLoaded = false;
         const projectItems = { featured: 'Featured', experience: 'Experience', hold: 'On Hold' };
 
         function getSectionItems(section) {
@@ -318,7 +223,7 @@
                             ${category === 'featured' ? '<span class="featured-badge">Featured</span>' : ''}
                             ${projectActions(project)}
                         </div>
-                        <p class="project-description">${escapeHtml(project.problem || 'Project details are available in the repository.')}</p>
+                        ${project.problem ? `<p class="project-description">${escapeHtml(project.problem)}</p>` : ''}
                         ${category === 'hold' && project.holdReason ? `<p class="hold-reason"><strong>Reason for Hold:</strong> ${escapeHtml(project.holdReason)}</p>` : ''}
                         ${stack.length ? `<div class="project-tags" aria-label="Technology stack">${stack.map(tag => `<span class="project-tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
                         ${renderDeploymentBadge(project)}
@@ -335,22 +240,48 @@
             </nav>`;
         }
 
+        function fadeOutSkeleton(element) {
+            if (!element) return;
+            element.classList.add('skeleton-fade-out');
+            window.setTimeout(() => element.remove(), 260);
+        }
+
         function renderProfileHeader() {
-            const profile = siteContent?.profile || {
-                name: 'Mokshitha Ch',
-                bio: 'B.E. Computer Science & Engineering student at R.M.D. Engineering College.',
-                githubUrl: 'https://github.com/MSD-678',
-                linkedinUrl: 'https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/',
-                liveRenderUrl: window.location.origin
-            };
-            document.getElementById('profileName').textContent = profile.name || 'Mokshitha Ch';
-            document.getElementById('profileBio').textContent = profile.bio || '';
+            const profile = siteContent?.profile || {};
+            const details = siteContent?.personalDetails || {};
+            const name = profile.name || 'Portfolio';
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileBio').textContent = profile.bio || profile.subtitle || '';
             document.getElementById('profileQuickLinks').innerHTML = [
                 safeExternalLink(profile.githubUrl, 'GitHub'),
                 safeExternalLink(profile.linkedinUrl, 'LinkedIn'),
                 safeExternalLink(profile.liveRenderUrl, 'Live Render Portfolio')
             ].filter(Boolean).join('');
+            document.getElementById('profileEmail').innerHTML = details.email
+                ? `<a href="mailto:${escapeHtml(details.email)}">${escapeHtml(details.email)}</a>`
+                : '';
+            const picture = document.getElementById('profilePicture');
+            picture.alt = profile.name
+                ? `${profile.name} profile photo`
+                : 'Portfolio profile photo';
+            if (profile.photoUrl) {
+                picture.style.display = '';
+                picture.src = profile.photoUrl;
+                picture.hidden = false;
+            } else {
+                picture.hidden = true;
+            }
+            document.getElementById('profileContent').hidden = false;
+            document.title = profile.name ? `${profile.name} | Student Portfolio` : 'Portfolio';
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
+            document.getElementById('footerName').textContent = profile.name || '';
+            const adminToggle = document.getElementById('adminToggle');
+            const adminName = String(profile.name || 'Owner').trim().split(/\s+/)[0];
+            adminToggle.textContent = isAdmin ? `Admin: ${adminName} (Sign Out)` : 'Admin';
+            adminToggle.setAttribute('aria-label', isAdmin ? `Admin: ${adminName} (Sign Out)` : 'Admin sign in');
             document.getElementById('editProfileButton').hidden = !isAdmin;
+            document.getElementById('seedSyncButton').hidden = !isAdmin;
+            fadeOutSkeleton(document.getElementById('profileSkeleton'));
         }
 
         function renderEducationContent() {
@@ -401,68 +332,121 @@
 
         function renderPersonalDetailsContent() {
             const details = siteContent?.personalDetails || {};
+            const detailsList = [
+                details.locationDetails && `<p><strong>Location:</strong> ${escapeHtml(details.locationDetails)}</p>`,
+                details.hostelDetails && `<p><strong>Hostel:</strong> ${escapeHtml(details.hostelDetails)}</p>`,
+                details.homeDetails && `<p><strong>Home:</strong> ${escapeHtml(details.homeDetails)}</p>`
+            ].filter(Boolean).join('');
             return `<section class="personal-details-card">
                 <div class="admin-card-heading">
                     <h3>Personal Details</h3>
                     ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit</button>' : ''}
                 </div>
-                ${details.hostelDetails ? `<p><strong>Hostel:</strong> ${escapeHtml(details.hostelDetails)}</p>` : ''}
-                ${details.homeDetails ? `<p><strong>Home:</strong> ${escapeHtml(details.homeDetails)}</p>` : ''}
+                ${detailsList || '<p class="empty-state">No personal details have been published.</p>'}
             </section>`;
         }
 
         function renderContactContent() {
             const details = siteContent?.personalDetails || {};
-            const prompt = escapeHtml(details.contactPrompt || 'Send a message using the form below.');
-            const form = contentData.Contact.replace('<p>Send a message using the form below.</p>', '');
-            return `${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Contact Details</button>' : ''}<p>${prompt}</p>${form}`;
+            const prompt = details.contactPrompt ? `<p>${escapeHtml(details.contactPrompt)}</p>` : '';
+            const form = `<form id="contactForm" class="contact-form">
+                <label for="contactName">Name</label>
+                <input id="contactName" name="name" type="text" autocomplete="name" required maxlength="120">
+                <label for="contactEmail">Email / LinkedIn</label>
+                <input id="contactEmail" name="emailOrLinkedIn" type="text" autocomplete="email" required maxlength="320">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" name="message" rows="5" required maxlength="5000"></textarea>
+                <button class="contact-submit" type="submit">
+                    <span class="loading-spinner" aria-hidden="true"></span>
+                    <span class="submit-label">Send message</span>
+                </button>
+                <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+            </form>`;
+            return `${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Contact Details</button>' : ''}${prompt}${form}`;
         }
 
         function renderEmailContent() {
             const profile = siteContent?.profile || {};
+            const email = siteContent?.personalDetails?.email || '';
             return `<div class="admin-card-heading">
                     <h3>Profiles and contact</h3>
-                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-profile">Edit Profile</button>' : ''}
+                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Contact Details</button>' : ''}
                 </div>
                 <ul>
-                    <li><strong>Email:</strong> <a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></li>
+                    ${email ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>` : ''}
                     ${profile.linkedinUrl ? `<li>${safeExternalLink(profile.linkedinUrl, 'LinkedIn')}</li>` : ''}
                     ${profile.githubUrl ? `<li>${safeExternalLink(profile.githubUrl, 'GitHub')}</li>` : ''}
                     ${profile.liveRenderUrl ? `<li>${safeExternalLink(profile.liveRenderUrl, 'Live Render Portfolio')}</li>` : ''}
-                </ul>`;
+                </ul>
+                ${email || profile.linkedinUrl || profile.githubUrl || profile.liveRenderUrl
+                    ? ''
+                    : '<p class="empty-state">No contact links have been published.</p>'}`;
+        }
+
+        function renderPhoneContent() {
+            const details = siteContent?.personalDetails || {};
+            const email = String(details.email || '').trim();
+            const recipient = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
+            const label = String(details.phoneRequestLabel || '').trim();
+            const mailto = recipient && label
+                ? `mailto:${encodeURI(recipient)}?subject=${encodeURIComponent(details.phoneRequestSubject || '')}&body=${encodeURIComponent(details.phoneRequestBody || '')}`
+                : '';
+            return `<h3>Phone</h3>
+                ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Personal Details</button>' : ''}
+                ${mailto
+                    ? `<p><a class="request-number-button" href="${escapeHtml(mailto)}">${escapeHtml(label)}</a></p>`
+                    : '<p class="empty-state">Phone requests are not configured yet.</p>'}
+                <button type="button" class="text-link-button" data-action="phone-request">Or send via Contact Form</button>`;
+        }
+
+        function contentSkeletonMarkup() {
+            return `<div class="section-loading-skeleton loading-skeleton" aria-hidden="true">
+                <span class="skeleton-line skeleton-section-title"></span>
+                <div class="skeleton-card">
+                    <span class="skeleton-line skeleton-card-title"></span>
+                    <span class="skeleton-line skeleton-copy"></span>
+                    <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+                </div>
+                <div class="skeleton-card">
+                    <span class="skeleton-line skeleton-card-title"></span>
+                    <span class="skeleton-line skeleton-copy"></span>
+                </div>
+            </div>`;
         }
 
         function getContentMarkup(item) {
+            if (!contentLoaded) return contentSkeletonMarkup();
             if (projectItems && Object.values(projectItems).includes(item)) {
-                return `${projectTabsMarkup(item)}${contentData[item]}`;
+                const category = Object.keys(projectItems).find(key => projectItems[key] === item);
+                const panelClass = `project-list project-panel project-panel-${category} ${category === 'experience' ? 'experience-project-list' : ''}`;
+                const intro = category === 'experience'
+                    ? '<p class="project-experience-intro">Academic, systems, and open-source work in chronological order.</p>'
+                    : '';
+                return `${projectTabsMarkup(item)}${intro}<div class="${panelClass}">${renderProjects(projects, category)}</div>`;
             }
-            if (item === 'Education' && siteContent) return renderEducationContent();
-            if (item === 'Skills' && siteContent) return renderSkillsContent();
-            if (item === 'Address' && siteContent) return renderPersonalDetailsContent();
-            if (item === 'Email' && siteContent) return renderEmailContent();
-            if (item === 'Phone') {
-                return `<h3>Phone</h3>
-                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Personal Details</button>' : ''}
-                    <p><a class="request-number-button" href="mailto:chmokshitha7@gmail.com?subject=Contact%20Number%20Request%20-%20Portfolio&amp;body=Hi%20Mokshitha%2C%0A%0AI%20visited%20your%20portfolio%20and%20would%20like%20to%20request%20your%20contact%20number.%0A%0AName%3A%20%0AReason%3A%20">Request Number via Email</a></p>
-                    <button type="button" class="text-link-button" data-action="phone-request">Or send via Contact Form</button>`;
-            }
-            if (item === 'Contact' && siteContent) return renderContactContent();
-            return contentData[item];
+            if (item === 'Education') return renderEducationContent();
+            if (item === 'Skills') return renderSkillsContent();
+            if (item === 'Address') return renderPersonalDetailsContent();
+            if (item === 'Email') return renderEmailContent();
+            if (item === 'Phone') return renderPhoneContent();
+            if (item === 'Contact') return renderContactContent();
+            if (item === 'Certifications') return renderCertifications(certifications);
+            if (item === 'Inbox') return '<div id="messagesList"><p class="empty-state">Loading messages…</p></div>';
+            return '<p class="empty-state">No content is available.</p>';
         }
 
-        function openContactRequest(event) {
-            event.preventDefault();
+        function openContactRequest() {
             openSection('personalDetails', 'Contact');
             const message = document.getElementById('contactMessage');
             if (message) {
-                message.value = 'Hi Mokshitha, I would like to request your phone number for...';
+                message.value = siteContent?.personalDetails?.contactRequestMessage || '';
                 message.focus();
             }
         }
 
         function renderCertifications(certifications) {
             const list = certifications.length === 0
-                ? (isAdmin ? '<p class="empty-state">No certifications added yet.</p>' : '')
+                ? `<p class="empty-state">${isAdmin ? 'No certifications added yet.' : 'No certifications have been published.'}</p>`
                 : certifications.map(certification => {
                 const credentialLink = safeExternalLink(certification.credentialUrl, 'View credential');
                 return `<section>
@@ -510,6 +494,17 @@
             return databaseModulePromise;
         }
 
+        function getSiteSection(sectionKey) {
+            const section = siteContent?.[sectionKey] || {};
+            if (sectionKey === 'education') {
+                return { ...section, entries: Array.isArray(section.entries) ? section.entries : [] };
+            }
+            if (sectionKey === 'skills') {
+                return { ...section, categories: Array.isArray(section.categories) ? section.categories : [] };
+            }
+            return section;
+        }
+
         async function openContent(item, section, updateUrl = true) {
             const content = getContentMarkup(item);
             if (content === undefined) return;
@@ -539,56 +534,28 @@
                 }
             }
 
-            const mainContent = document.getElementById('mainContent');
+            const contentView = document.getElementById('contentView');
             const heading = item === 'Featured'
                 ? 'Featured Projects'
                 : item === 'Experience'
                     ? 'Project Experience'
                     : item;
-            mainContent.innerHTML = `<h2>${heading}</h2>${content}`;
-            mainContent.classList.remove('fade-in');
-            void mainContent.offsetWidth;
-            mainContent.classList.add('fade-in');
+            contentView.innerHTML = `<h2>${escapeHtml(heading)}</h2>${content}`;
+            contentView.classList.remove('fade-in');
+            void contentView.offsetWidth;
+            contentView.classList.add('fade-in');
 
             const renderId = ++currentRender;
-            const isProjectTab = Object.values(projectItems).includes(item);
-            if (isProjectTab || item === 'Certifications' || item === 'Inbox') {
+            if (item === 'Inbox') {
                 try {
                     const database = await getDatabaseModule();
-                    if (!database.isFirebaseConfigured()) return;
-                    const category = isProjectTab
-                        ? Object.keys(projectItems).find(key => projectItems[key] === item)
-                        : '';
-                    const projectList = isProjectTab ? mainContent.querySelector('.project-list') : null;
-                    if (projectList) {
-                        projectList.innerHTML = renderProjects(database.getDefaultProjects(), category);
-                    }
-
-                    const records = isProjectTab
-                        ? await database.getProjects()
-                        : item === 'Certifications'
-                            ? await database.getCertifications()
-                            : await database.fetchMessages();
+                    const records = await database.fetchMessages();
                     if (renderId !== currentRender || !records) return;
-
-                    const contentContainer = document.createElement('div');
-                    if (isProjectTab) {
-                        contentContainer.className = `project-list project-panel project-panel-${category} ${category === 'experience' ? 'experience-project-list' : ''}`;
-                        contentContainer.innerHTML = renderProjects(records, category);
-                    } else {
-                        contentContainer.innerHTML = item === 'Certifications'
-                            ? renderCertifications(records)
-                            : renderMessages(records);
-                    }
-                    if (projectList) {
-                        projectList.replaceWith(contentContainer);
-                    } else {
-                        mainContent.replaceChildren(mainContent.querySelector('h2'), contentContainer);
-                    }
+                    contentView.querySelector('#messagesList').innerHTML = renderMessages(records);
                 } catch (error) {
-                    console.error(`Could not load ${item.toLowerCase()}.`, error);
+                    console.error('Could not load inbox messages.', error);
                     const status = document.getElementById('adminStatus');
-                    status.textContent = `Could not load ${item.toLowerCase()}: ${error.message || 'Please try again.'}`;
+                    status.textContent = `Could not load inbox messages: ${error.message || 'Please try again.'}`;
                 }
             }
         }
@@ -623,7 +590,7 @@
         async function persistSiteSection(sectionKey, data) {
             const database = await getDatabaseModule();
             await database.saveSiteSection(sectionKey, data);
-            siteContent = { ...siteContent, [sectionKey]: data };
+            siteContent = { ...(siteContent || {}), [sectionKey]: data };
             renderProfileHeader();
             await openContent(currentItem, currentSection, false);
             document.getElementById('adminStatus').textContent = 'Changes saved.';
@@ -638,7 +605,7 @@
             const entryIndex = Number(form.dataset.entryIndex);
             const categoryIndex = Number(form.dataset.categoryIndex);
             const skillIndex = Number(form.dataset.skillIndex);
-            const currentData = siteContent[sectionKey];
+            const currentData = getSiteSection(sectionKey);
             let nextData = { ...currentData };
 
             if (sectionKey === 'profile' || sectionKey === 'personalDetails') {
@@ -690,7 +657,7 @@
 
         async function deleteSiteContentItem(sectionKey, operation, indexes) {
             if (!window.confirm('Delete this item? This cannot be undone.')) return;
-            const currentData = siteContent[sectionKey];
+            const currentData = getSiteSection(sectionKey);
             let nextData = { ...currentData };
             if (sectionKey === 'education') {
                 nextData.entries = currentData.entries.filter((entry, index) => index !== indexes.entryIndex);
@@ -880,8 +847,10 @@
                 const database = await getDatabaseModule();
                 if (type === 'project') {
                     await database.saveProject(id, data);
+                    projects = await database.getProjects();
                 } else {
                     await database.saveCertification(id, data);
+                    certifications = await database.getCertifications();
                 }
                 form.closest('dialog').close();
                 await openContent(currentItem, currentSection, false);
@@ -906,7 +875,7 @@
                 openSection('personalDetails', 'Contact');
                 const message = document.getElementById('contactMessage');
                 if (message) {
-                    message.value = 'Hi Mokshitha, I would like to request your phone number for...';
+                    message.value = siteContent?.personalDetails?.contactRequestMessage || '';
                     message.focus();
                 }
                 return;
@@ -917,22 +886,30 @@
                     ['bio', 'Academic Bio', 'textarea', true],
                     ['githubUrl', 'GitHub URL', 'url', false],
                     ['linkedinUrl', 'LinkedIn URL', 'url', false],
-                    ['liveRenderUrl', 'Live Render URL', 'url', false]
-                ], siteContent.profile);
+                    ['liveRenderUrl', 'Live Render URL', 'url', false],
+                    ['photoUrl', 'Profile Photo URL', 'text', false]
+                ], getSiteSection('profile'));
                 return;
             }
             if (action === 'edit-personal-details') {
                 openSiteContentEditor('personalDetails', 'edit-personal-details', 'Edit Personal Details', [
+                    ['locationDetails', 'Location Details', 'text', false],
                     ['hostelDetails', 'Hostel Details', 'text', false],
                     ['homeDetails', 'Home Details', 'text', false],
+                    ['email', 'Public Email', 'email', false],
+                    ['phoneRequestLabel', 'Phone Request Button Label', 'text', false],
+                    ['phoneRequestSubject', 'Phone Request Email Subject', 'text', false],
+                    ['phoneRequestBody', 'Phone Request Email Body', 'textarea', false],
+                    ['contactRequestMessage', 'Contact Form Phone Request Message', 'textarea', false],
                     ['contactPrompt', 'Contact Form Intro', 'textarea', false]
-                ], siteContent.personalDetails);
+                ], getSiteSection('personalDetails'));
                 return;
             }
             if (action === 'add-education' || action === 'edit-education') {
                 const entryIndex = Number(button.dataset.index);
+                const entries = getSiteSection('education').entries;
                 const record = action === 'edit-education'
-                    ? siteContent.education.entries[entryIndex]
+                    ? entries[entryIndex]
                     : {};
                 openSiteContentEditor('education', action, `${action === 'add-education' ? 'Add' : 'Edit'} Education`, [
                     ['program', 'Program', 'text', true],
@@ -949,8 +926,9 @@
             }
             if (action === 'add-skill-category' || action === 'edit-skill-category') {
                 const categoryIndex = Number(button.dataset.categoryIndex);
+                const categories = getSiteSection('skills').categories;
                 const category = action === 'edit-skill-category'
-                    ? siteContent.skills.categories[categoryIndex]
+                    ? categories[categoryIndex]
                     : {};
                 const record = { ...category, skills: (category.skills || []).join('\n') };
                 openSiteContentEditor('skills', action, `${action === 'add-skill-category' ? 'Add' : 'Edit'} Skill Category`, [
@@ -962,8 +940,9 @@
             if (action === 'add-skill' || action === 'edit-skill') {
                 const categoryIndex = Number(button.dataset.categoryIndex);
                 const skillIndex = Number(button.dataset.skillIndex);
+                const categories = getSiteSection('skills').categories;
                 const skill = action === 'edit-skill'
-                    ? siteContent.skills.categories[categoryIndex].skills[skillIndex]
+                    ? categories[categoryIndex].skills[skillIndex]
                     : '';
                 openSiteContentEditor('skills', action, `${action === 'add-skill' ? 'Add' : 'Edit'} Skill`, [
                     ['skill', 'Skill', 'text', true]
@@ -1017,8 +996,14 @@
             button.disabled = true;
             try {
                 const database = await getDatabaseModule();
-                if (action === 'delete-project') await database.removeProject(button.dataset.id);
-                if (action === 'delete-certification') await database.removeCertification(button.dataset.id);
+                if (action === 'delete-project') {
+                    await database.removeProject(button.dataset.id);
+                    projects = await database.getProjects();
+                }
+                if (action === 'delete-certification') {
+                    await database.removeCertification(button.dataset.id);
+                    certifications = await database.getCertifications();
+                }
                 if (action === 'delete-message') await database.removeMessage(button.dataset.id);
                 await openContent(currentItem, currentSection, false);
                 document.getElementById('adminStatus').textContent = 'Item deleted.';
@@ -1044,6 +1029,42 @@
             }
         });
 
+        async function applyPortfolioData(data) {
+            siteContent = data.siteContent;
+            projects = data.projects;
+            certifications = data.certifications;
+            contentLoaded = true;
+            document.getElementById('contentView').hidden = false;
+            fadeOutSkeleton(document.getElementById('contentSkeleton'));
+            renderProfileHeader();
+            await openContent(currentItem, currentSection, false);
+        }
+
+        document.getElementById('seedSyncButton').addEventListener('click', async event => {
+            const button = event.currentTarget;
+            const status = document.getElementById('adminStatus');
+            button.disabled = true;
+            status.textContent = '';
+            try {
+                const database = await getDatabaseModule();
+                const result = await database.seedDataToCloud();
+                const sectionCount = result.seededSections.length;
+                const projectCount = result.seededProjects.length;
+                const data = await database.fetchPortfolioData();
+                await applyPortfolioData(data);
+                status.textContent = data.loadError
+                    ? `Data was written, but cloud content could not be reloaded: ${data.loadError}`
+                    : sectionCount || projectCount
+                        ? `Synced ${sectionCount} section${sectionCount === 1 ? '' : 's'} and ${projectCount} project${projectCount === 1 ? '' : 's'}.`
+                        : 'Cloud data already exists; nothing was overwritten.';
+            } catch (error) {
+                console.error('Could not seed data to Firestore.', error);
+                status.textContent = error.message || 'Could not sync data to cloud.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
         async function initializeAdminControls() {
             let database;
             try {
@@ -1065,22 +1086,13 @@
                     : error.code || error.message || 'Could not complete admin sign-in.';
             }
 
-            siteContent = database.getDefaultSiteContent();
-            renderProfileHeader();
-            try {
-                siteContent = await database.fetchSiteContent();
-            } catch (error) {
-                console.error('Could not load saved site content; displaying defaults.', error);
-                document.getElementById('adminStatus').textContent =
-                    `Could not load saved site content: ${error.message || 'Displaying defaults.'}`;
-            }
-            await openContent(currentItem, currentSection, false);
-
             database.onAdminStateChanged(admin => {
                 isAdmin = admin;
                 const button = document.getElementById('adminToggle');
-                button.textContent = admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin';
-                button.setAttribute('aria-label', admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin sign in');
+                const adminName = String(siteContent?.profile?.name || 'Owner').trim().split(/\s+/)[0];
+                button.textContent = admin ? `Admin: ${adminName} (Sign Out)` : 'Admin';
+                button.setAttribute('aria-label', admin ? `Admin: ${adminName} (Sign Out)` : 'Admin sign in');
+                if (!contentLoaded) return;
                 renderProfileHeader();
                 if (currentSection === 'personalDetails') {
                     openSection(currentSection, !admin && currentItem === 'Inbox' ? 'Contact' : currentItem, false);
@@ -1093,6 +1105,19 @@
                     }
                 }
             });
+
+            try {
+                const data = await database.fetchPortfolioData();
+                if (data.loadError) {
+                    document.getElementById('adminStatus').textContent =
+                        `Could not load cloud content: ${data.loadError}`;
+                }
+                await applyPortfolioData(data);
+            } catch (error) {
+                console.error('Could not initialize portfolio content.', error);
+                document.getElementById('adminStatus').textContent =
+                    error.message || 'Could not initialize portfolio content.';
+            }
         }
 
         function openFromHash(updateUrl = false) {

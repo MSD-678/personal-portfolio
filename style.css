@@ -14,6 +14,10 @@
 	box-sizing: border-box;
 }
 
+[hidden] {
+	display: none !important;
+}
+
 body {
 	min-height: 100vh;
 	margin: 0;
@@ -35,8 +39,98 @@ header {
 }
 
 .profile-details {
+	position: relative;
 	max-width: 820px;
+	min-height: 132px;
 	text-align: left;
+}
+
+.profile-skeleton {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: start;
+	gap: 12px;
+	padding: 2px 0;
+	background: #ffffff;
+}
+
+.skeleton-line {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: #e5e7eb;
+	animation: skeletonPulse 1.35s ease-in-out infinite;
+}
+
+.skeleton-eyebrow {
+	width: 110px;
+	height: 9px;
+}
+
+.skeleton-title {
+	width: min(280px, 72%);
+	height: 27px;
+}
+
+.skeleton-copy {
+	width: min(520px, 90%);
+}
+
+.skeleton-copy-short {
+	width: min(320px, 65%);
+}
+
+.skeleton-links {
+	width: min(240px, 55%);
+	height: 10px;
+	margin-top: 3px;
+}
+
+.skeleton-fade-out {
+	opacity: 0;
+	transition: opacity 0.24s ease;
+}
+
+.content-skeleton {
+	position: absolute;
+	z-index: 2;
+	inset: 28px 32px;
+	display: grid;
+	align-content: start;
+	gap: 16px;
+	background: #ffffff;
+}
+
+.skeleton-section-title {
+	width: 180px;
+	height: 23px;
+	margin-bottom: 4px;
+}
+
+.skeleton-card {
+	display: grid;
+	gap: 12px;
+	padding: 18px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+.skeleton-card-title {
+	width: min(250px, 65%);
+	height: 17px;
+	margin-bottom: 2px;
+}
+
+@keyframes skeletonPulse {
+	0%, 100% {
+		opacity: 1;
+	}
+
+	50% {
+		opacity: 0.42;
+	}
 }
 
 .profile-pic {
@@ -214,6 +308,7 @@ a:hover {
 }
 
 main#mainContent {
+	position: relative;
 	flex: 1;
 	min-width: 0;
 	min-height: 350px;
@@ -697,6 +792,7 @@ footer {
 
 .admin-control {
 	display: inline-flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 }
@@ -1027,6 +1123,10 @@ footer {
 	main#mainContent {
 		width: 100%;
 		padding: 22px 20px;
+	}
+
+	.content-skeleton {
+		inset: 22px 20px;
 	}
 
 	main#mainContent > section,
