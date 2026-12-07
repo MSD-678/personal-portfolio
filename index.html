@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fafafa">
+    <title>Mokshitha Ch | Student Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="profile-details">
+            <p class="eyebrow">STUDENT PORTFOLIO</p>
+            <h1>Mokshitha Ch</h1>
+            <address>
+                <p>B.E. Computer Science &amp; Engineering Student | R.M.D. Engineering College</p>
+                <p>Tiruvallur / Chennai, Tamil Nadu, India</p>
+                <p><a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></p>
+                <!-- Add resume.pdf to this folder when the PDF is ready. -->
+                <p><a class="resume-btn" href="resume.pdf" download>Download Resume (PDF)</a></p>
+            </address>
+        </div>
+        <!-- Add profile photo later. -->
+        <div class="profile-image" role="img" aria-label="Profile photo placeholder"></div>
+    </header>
+    <nav class="nav-horizontal" aria-label="Portfolio sections">
+        <button type="button" onclick="openSection('educationProfile')">Education Profile</button>
+        <button type="button" onclick="openSection('personalDetails')">Personal Details</button>
+        <button type="button" onclick="openSection('projects')">Projects</button>
+    </nav>
+    <div class="main-layout">
+        <aside class="nav-vertical" id="sideNav" aria-label="Section details">
+            <p class="sidebar-label">EXPLORE</p>
+        </aside>
+        <main id="mainContent" aria-live="polite"></main>
+    </div>
+    <footer>
+        &copy; 2026 Mokshitha Ch
+    </footer>
+    <script>
+        const navData = {
+            educationProfile: ['Education', 'Skills', 'Certifications'],
+            personalDetails: ['Address', 'Email', 'Phone', 'Contact'],
+            projects: ['Featured Projects', 'Project Experience']
+        };
+        const contentData = {
+            Education: `
+                <section>
+                    <h3>B.E. in Computer Science and Engineering (CSE)</h3>
+                    <p><strong>2025–2029</strong> · Currently in 4th semester</p>
+                    <p><strong>Institution:</strong> R.M.D. Engineering College (Autonomous), R.S.M. Nagar, Kavaraipettai, Gummidipoondi Taluk, Tiruvallur District, Tamil Nadu – 601206</p>
+                    <h4>Semester-wise curriculum · Regulations 2024</h4>
+                    <ul class="semester-list">
+                        <li><strong>Semester 1</strong>
+                            <ul>
+                                <li>Matrices and Calculus</li>
+                                <li>Engineering Physics</li>
+                                <li>Problem Solving and Python Programming</li>
+                                <li>Programming in C</li>
+                                <li>Engineering Graphics</li>
+                                <li>Heritage of Tamils</li>
+                            </ul>
+                        </li>
+                        <li><strong>Semester 2</strong>
+                            <ul>
+                                <li>Linear Algebra and Applications</li>
+                                <li>Physics for Information Science</li>
+                                <li>Data Structures</li>
+                                <li>Java Programming</li>
+                            </ul>
+                        </li>
+                        <li><strong>Semester 3</strong>
+                            <ul>
+                                <li>Discrete Mathematics</li>
+                                <li>Computer Organization and Architecture (COA)</li>
+                                <li>Advanced Java Programming (AJP)</li>
+                                <li>Database Management Systems (DBMS)</li>
+                                <li>Operating Systems (OS)</li>
+                                <li>Universal Human Values II: Understanding Harmony</li>
+                                <li>Indian Constitution</li>
+                            </ul>
+                        </li>
+                        <li><strong>Semester 4 (ongoing)</strong>
+                            <ul>
+                                <li>Probability and Statistics</li>
+                                <li>Computer Networks (CN)</li>
+                                <li>Design and Analysis of Algorithms (DAA)</li>
+                                <li>Web Development Frameworks</li>
+                                <li>Professional Elective I</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </section>
+                <hr>
+                <section>
+                    <h3>Senior Secondary · Class XII (CBSE)</h3>
+                    <p><strong>2025</strong> · Akshara Vidyalaya, Saraswathi Nagar, Yerra Gunta, NH-05, Nellore – 524320, Andhra Pradesh</p>
+                    <p><strong>Aggregate score:</strong> 82.2%</p>
+                </section>
+                <hr>
+                <section>
+                    <h3>Secondary School · Class X (CBSE)</h3>
+                    <p><strong>2023</strong> · Akshara Vidyalaya, Saraswathi Nagar, Yerra Gunta, NH-05, Nellore – 524320, Andhra Pradesh</p>
+                    <p><strong>Aggregate score:</strong> 81.6%</p>
+                </section>`,
+            Skills: `
+                <h3>Programming languages</h3>
+                <ul><li>Java</li><li>Python</li><li>C</li><li>C++</li><li>Arduino C++</li><li>JavaScript</li></ul>
+                <hr>
+                <h3>Web technologies</h3>
+                <ul><li>HTML5</li><li>CSS3</li><li>Responsive Web Design</li></ul>
+                <hr>
+                <h3>Embedded and IoT hardware</h3>
+                <ul><li>ESP32-WROVER</li><li>RFID (RC522)</li><li>Load cells (HX711)</li></ul>
+                <hr>
+                <h3>Developer tools and cloud</h3>
+                <ul><li>Visual Studio Code</li><li>Git and GitHub</li><li>Render (web hosting and deployment)</li><li>Blender</li><li>Unreal Engine</li></ul>`,
+            Certifications: '<div id="certificationsList"></div>',
+            Address: `
+                <h3>Location</h3>
+                <p>Chennai / Tiruvallur District, Tamil Nadu &amp; Nellore District, Andhra Pradesh, India</p>
+                <hr>
+                <p>Specific address details are not published for privacy.</p>`,
+            Email: `
+                <h3>Profiles and contact</h3>
+                <ul>
+                    <li><strong>Email:</strong> <a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></li>
+                    <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/" target="_blank" rel="noopener noreferrer">linkedin.com/in/chereddy-mokshitha-reddy-7ab800411</a></li>
+                    <li><strong>GitHub:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">github.com/MSD-678</a></li>
+                    <li><strong>Cloud deployments:</strong> <a href="https://render.com" target="_blank" rel="noopener noreferrer">Render</a> · Hosting for live web applications and prototypes</li>
+                </ul>`,
+            Phone: `
+                <h3>Phone</h3>
+                <p>Available upon request via email or LinkedIn.</p>`,
+            Contact: `
+                <p>Send a message using the form below.</p>
+                <form id="contactForm" class="contact-form">
+                    <label for="contactName">Name</label>
+                    <input id="contactName" name="name" type="text" autocomplete="name" required maxlength="120">
+                    <label for="contactEmail">Email / LinkedIn</label>
+                    <input id="contactEmail" name="emailOrLinkedIn" type="text" autocomplete="email" required maxlength="320">
+                    <label for="contactMessage">Message</label>
+                    <textarea id="contactMessage" name="message" rows="5" required maxlength="5000"></textarea>
+                    <button class="contact-submit" type="submit">
+                        <span class="loading-spinner" aria-hidden="true"></span>
+                        <span class="submit-label">Send message</span>
+                    </button>
+                    <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+                </form>`,
+            'Featured Projects': `
+                <section>
+                    <h3>Smart Automated Self-Billing Shopping Cart</h3>
+                    <ul>
+                        <li><strong>Problem / Goal:</strong> Prototype automated item detection and weight verification for a self-billing cart.</li>
+                        <li><strong>Tech Stack:</strong> ESP32-WROVER (16MB PSRAM), 40kg load cells, HX711 ADC, RC522 RFID.</li>
+                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+                    </ul>
+                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
+                </section>
+                <hr>
+                <section>
+                    <h3>Personal Academic Portfolio and Web Applications</h3>
+                    <ul>
+                        <li><strong>Problem / Goal:</strong> Present academic work and web projects through responsive, easy-to-navigate interfaces.</li>
+                        <li><strong>Tech Stack:</strong> HTML5, CSS3, JavaScript, GitHub, Render.</li>
+                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+                    </ul>
+                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
+                </section>
+                <hr>
+                <section>
+                    <h3>Binary-to-Decimal Number System Converter</h3>
+                    <ul>
+                        <li><strong>Problem / Goal:</strong> Convert binary numbers to their decimal equivalents.</li>
+                        <li><strong>Tech Stack:</strong> JavaScript.</li>
+                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+                    </ul>
+                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
+                </section>
+                <hr>
+                <section>
+                    <h3>Local Python Task and Study Automation Assistant</h3>
+                    <ul>
+                        <li><strong>Problem / Goal:</strong> Organize study schedules, deadlines, and programming tasks in one local tool.</li>
+                        <li><strong>Tech Stack:</strong> Python.</li>
+                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+                    </ul>
+                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
+                </section>
+                <hr>
+                <section>
+                    <h3>3D Hostel Environment and Narrative Game Prototype</h3>
+                    <ul>
+                        <li><strong>Problem / Goal:</strong> Create a 3D hostel setting for an interactive narrative prototype.</li>
+                        <li><strong>Tech Stack:</strong> Blender, Unreal Engine, Godot.</li>
+                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+                    </ul>
+                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
+                </section>`,
+            'Project Experience': `
+                <section>
+                    <h3>Hardware and System Integration Lead</h3>
+                    <p><strong>Smart Shopping Cart Prototype</strong> · Sep 2026–Oct 2026</p>
+                    <ul>
+                        <li>Worked in a five-member student engineering team.</li>
+                        <li>Programmed the ESP32-WROVER, calibrated HX711 load cells, and integrated the RC522 RFID reader.</li>
+                        <li>Coordinated with teammates developing the database and mobile application.</li>
+                    </ul>
+                </section>
+                <hr>
+                <section>
+                    <h3>Open-source and cloud deployment workflow</h3>
+                    <ul>
+                        <li>Maintain version-controlled repositories using Git and VS Code under <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">github.com/MSD-678</a>.</li>
+                        <li>Deploy web services and static frontends on <a href="https://render.com" target="_blank" rel="noopener noreferrer">Render</a>.</li>
+                    </ul>
+                </section>`
+        };
+
+        function openSection(section, requestedItem, updateUrl = true) {
+            const selectedItems = navData[section];
+            if (!selectedItems) return;
+            const item = selectedItems.includes(requestedItem) ? requestedItem : selectedItems[0];
+
+            document.querySelectorAll('.nav-horizontal button').forEach(button => {
+                const isActive = button.getAttribute('onclick') === `openSection('${section}')`;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-current', isActive ? 'page' : 'false');
+            });
+
+            const sideNav = document.getElementById('sideNav');
+            sideNav.innerHTML = '<p class="sidebar-label">EXPLORE</p>';
+            selectedItems.forEach(sidebarItem => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = sidebarItem;
+                const isActive = sidebarItem === item;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-current', isActive ? 'page' : 'false');
+                button.onclick = () => openContent(sidebarItem, section);
+                sideNav.appendChild(button);
+            });
+            openContent(item, section, updateUrl);
+        }
+
+        let databaseModulePromise;
+        let currentRender = 0;
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        function safeExternalLink(value, label) {
+            try {
+                const url = new URL(value);
+                if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+                return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+            } catch {
+                return '';
+            }
+        }
+
+        function renderProjects(projects) {
+            if (projects.length === 0) {
+                return '<p class="empty-state">No projects added yet.</p>';
+            }
+
+            return projects
+                .slice()
+                .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0))
+                .map(project => {
+                    const githubLink = safeExternalLink(project.githubUrl, 'GitHub');
+                    const demoLink = safeExternalLink(project.demoUrl, 'Live Demo');
+                    const links = [githubLink, demoLink].filter(Boolean).join(' · ') || 'Links coming soon.';
+                    return `<section>
+                        <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
+                        <ul>
+                            <li><strong>Problem / Goal:</strong> ${escapeHtml(project.problem)}</li>
+                            <li><strong>Tech Stack:</strong> ${escapeHtml(project.stack)}</li>
+                            <li><strong>Links:</strong> ${links}</li>
+                        </ul>
+                    </section>`;
+                }).join('<hr>');
+        }
+
+        function renderCertifications(certifications) {
+            if (certifications.length === 0) {
+                return '<p class="empty-state">No certifications added yet.</p>';
+            }
+
+            return certifications.map(certification => {
+                const credentialLink = safeExternalLink(certification.credentialUrl, 'View credential');
+                return `<section>
+                    <h3>${escapeHtml(certification.title || 'Certification')}</h3>
+                    <ul>
+                        <li><strong>Issuer:</strong> ${escapeHtml(certification.issuer)}</li>
+                        <li><strong>Date:</strong> ${escapeHtml(certification.date)}</li>
+                        ${credentialLink ? `<li><strong>Credential:</strong> ${credentialLink}</li>` : ''}
+                    </ul>
+                </section>`;
+            }).join('<hr>');
+        }
+
+        function getDatabaseModule() {
+            if (!databaseModulePromise) {
+                databaseModulePromise = import('./db.js');
+            }
+            return databaseModulePromise;
+        }
+
+        async function openContent(item, section, updateUrl = true) {
+            const content = contentData[item];
+            if (content === undefined) return;
+
+            const activeSection = section || Object.keys(navData).find(key => navData[key].includes(item));
+            if (!activeSection) return;
+
+            document.querySelectorAll('#sideNav button').forEach(button => {
+                const isActive = button.textContent === item;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-current', isActive ? 'page' : 'false');
+            });
+
+            document.querySelectorAll('.nav-horizontal button').forEach(button => {
+                const isActive = button.getAttribute('onclick') === `openSection('${activeSection}')`;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-current', isActive ? 'page' : 'false');
+            });
+
+            if (updateUrl) {
+                const nextHash = `#${activeSection}/${encodeURIComponent(item)}`;
+                if (window.location.hash !== nextHash) {
+                    window.history.pushState(null, '', nextHash);
+                }
+            }
+
+            const mainContent = document.getElementById('mainContent');
+            mainContent.innerHTML = `<h2>${item}</h2>${content}`;
+            mainContent.classList.remove('fade-in');
+            void mainContent.offsetWidth;
+            mainContent.classList.add('fade-in');
+
+            const renderId = ++currentRender;
+            if (item === 'Featured Projects' || item === 'Certifications') {
+                try {
+                    const database = await getDatabaseModule();
+                    if (!database.isFirebaseConfigured()) return;
+
+                    const records = item === 'Featured Projects'
+                        ? await database.getProjects()
+                        : await database.getCertifications();
+                    if (renderId !== currentRender || !records) return;
+
+                    const contentContainer = document.createElement('div');
+                    contentContainer.innerHTML = item === 'Featured Projects'
+                        ? renderProjects(records)
+                        : renderCertifications(records);
+                    mainContent.replaceChildren(mainContent.querySelector('h2'), contentContainer);
+                } catch (error) {
+                    console.warn(`Could not load ${item.toLowerCase()} from Firestore; showing built-in content.`, error);
+                }
+            }
+        }
+
+        document.getElementById('mainContent').addEventListener('submit', async event => {
+            if (event.target.id !== 'contactForm') return;
+            event.preventDefault();
+
+            const form = event.target;
+            const submitButton = form.querySelector('.contact-submit');
+            const status = form.querySelector('.form-status');
+            const formData = new FormData(form);
+            submitButton.disabled = true;
+            submitButton.classList.add('is-loading');
+            status.textContent = '';
+            status.className = 'form-status';
+
+            try {
+                const database = await getDatabaseModule();
+                if (!database.isFirebaseConfigured()) {
+                    throw new Error('Contact messages are unavailable until Firebase is configured.');
+                }
+                await database.saveMessage({
+                    name: formData.get('name'),
+                    emailOrLinkedIn: formData.get('emailOrLinkedIn'),
+                    message: formData.get('message')
+                });
+                form.reset();
+                status.textContent = 'Thanks — your message has been sent.';
+                status.classList.add('success');
+            } catch (error) {
+                console.error('Could not send contact message.', error);
+                status.textContent = error.message.includes('Firebase is configured')
+                    ? 'Contact form is not configured yet. Please email or connect on LinkedIn.'
+                    : 'Message could not be sent. Please try again later or email directly.';
+                status.classList.add('error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.classList.remove('is-loading');
+            }
+        });
+
+        function openFromHash(updateUrl = false) {
+            const hash = window.location.hash.slice(1);
+            const separator = hash.indexOf('/');
+            const section = separator < 0 ? '' : hash.slice(0, separator);
+            const encodedItem = separator < 0 ? '' : hash.slice(separator + 1);
+            const item = new URLSearchParams(`item=${encodedItem}`).get('item');
+
+            if (navData[section] && navData[section].includes(item)) {
+                openSection(section, item, updateUrl);
+                return;
+            }
+
+            openSection('educationProfile', undefined, updateUrl);
+        }
+
+        window.addEventListener('load', () => openFromHash());
+        window.addEventListener('popstate', () => openFromHash());
+        window.addEventListener('hashchange', () => openFromHash());
+    </script>
+</body>
+</html>
