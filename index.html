@@ -11,14 +11,20 @@
     <header>
         <div class="profile-details">
             <p class="eyebrow">STUDENT PORTFOLIO</p>
-            <h1>Mokshitha Ch</h1>
+            <h1 id="profileName">Mokshitha Ch</h1>
             <address>
-                <p>B.E. Computer Science &amp; Engineering Student | R.M.D. Engineering College</p>
+                <p id="profileBio">B.E. Computer Science &amp; Engineering student at R.M.D. Engineering College.</p>
                 <p>Tiruvallur / Chennai, Tamil Nadu, India</p>
                 <p><a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></p>
                 <!-- Add resume.pdf to this folder when the PDF is ready. -->
                 <p><a class="resume-btn" href="resume.pdf" download>Download Resume (PDF)</a></p>
             </address>
+            <div class="profile-quick-links" id="profileQuickLinks">
+                <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="">Live Portfolio</a>
+            </div>
+            <button type="button" class="admin-action profile-edit" id="editProfileButton" data-action="edit-profile" hidden>Edit Profile</button>
         </div>
         <img src="mokshitha.jpg" alt="Mokshitha Ch" class="profile-pic" onerror="this.style.display='none'">
     </header>
@@ -44,7 +50,7 @@
         const navData = {
             educationProfile: ['Education', 'Skills', 'Certifications'],
             personalDetails: ['Address', 'Email', 'Phone', 'Contact', 'Inbox'],
-            projects: ['Featured Projects', 'Project Experience']
+            projects: ['Featured', 'Experience', 'On Hold']
         };
         const contentData = {
             Education: `
@@ -111,10 +117,10 @@
                 <ul><li>Java</li><li>Python</li><li>C</li><li>C++</li><li>Arduino C++</li><li>JavaScript</li></ul>
                 <hr>
                 <h3>Web technologies</h3>
-                <ul><li>HTML5</li><li>CSS3</li><li>Responsive Web Design</li></ul>
+                <ul><li>HTML5</li><li>CSS3</li><li>Adaptive Web Design</li></ul>
                 <hr>
-                <h3>Embedded and IoT hardware</h3>
-                <ul><li>ESP32-WROVER</li><li>RFID (RC522)</li><li>Load cells (HX711)</li></ul>
+                <h3>Hardware and IoT</h3>
+                <ul><li>Microcontroller prototyping</li><li>RFID systems</li><li>Sensor integration</li></ul>
                 <hr>
                 <h3>Developer tools and cloud</h3>
                 <ul><li>Visual Studio Code</li><li>Git and GitHub</li><li>Render (web hosting and deployment)</li><li>Blender</li><li>Unreal Engine</li></ul>`,
@@ -134,7 +140,8 @@
                 </ul>`,
             Phone: `
                 <h3>Phone</h3>
-                <p>Available upon request via email or LinkedIn.</p>`,
+                <p><a class="request-number-button" href="mailto:chmokshitha7@gmail.com?subject=Contact%20Number%20Request%20-%20Portfolio&amp;body=Hi%20Mokshitha%2C%0A%0AI%20visited%20your%20portfolio%20and%20would%20like%20to%20request%20your%20contact%20number.%0A%0AName%3A%20%0AReason%3A%20">Request Number via Email</a></p>
+                <p><a href="#personalDetails/Contact" onclick="openContactRequest(event)">Or send via Contact Form</a></p>`,
             Contact: `
                 <p>Send a message using the form below.</p>
                 <form id="contactForm" class="contact-form">
@@ -151,79 +158,18 @@
                     <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
                 </form>`,
             Inbox: '<div id="messagesList"></div>',
-            'Featured Projects': `
-                <section>
-                    <h3>Smart Automated Self-Billing Shopping Cart</h3>
-                    <ul>
-                        <li><strong>Problem / Goal:</strong> Prototype automated item detection and weight verification for a self-billing cart.</li>
-                        <li><strong>Tech Stack:</strong> ESP32-WROVER (16MB PSRAM), 40kg load cells, HX711 ADC, RC522 RFID.</li>
-                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
-                    </ul>
-                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
-                </section>
-                <hr>
-                <section>
-                    <h3>Personal Academic Portfolio and Web Applications</h3>
-                    <ul>
-                        <li><strong>Problem / Goal:</strong> Present academic work and web projects through responsive, easy-to-navigate interfaces.</li>
-                        <li><strong>Tech Stack:</strong> HTML5, CSS3, JavaScript, GitHub, Render.</li>
-                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
-                    </ul>
-                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
-                </section>
-                <hr>
-                <section>
-                    <h3>Binary-to-Decimal Number System Converter</h3>
-                    <ul>
-                        <li><strong>Problem / Goal:</strong> Convert binary numbers to their decimal equivalents.</li>
-                        <li><strong>Tech Stack:</strong> JavaScript.</li>
-                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
-                    </ul>
-                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
-                </section>
-                <hr>
-                <section>
-                    <h3>Local Python Task and Study Automation Assistant</h3>
-                    <ul>
-                        <li><strong>Problem / Goal:</strong> Organize study schedules, deadlines, and programming tasks in one local tool.</li>
-                        <li><strong>Tech Stack:</strong> Python.</li>
-                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
-                    </ul>
-                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
-                </section>
-                <hr>
-                <section>
-                    <h3>3D Hostel Environment and Narrative Game Prototype</h3>
-                    <ul>
-                        <li><strong>Problem / Goal:</strong> Create a 3D hostel setting for an interactive narrative prototype.</li>
-                        <li><strong>Tech Stack:</strong> Blender, Unreal Engine, Godot.</li>
-                        <li><strong>Links:</strong> <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
-                    </ul>
-                    <!-- Add a project-specific Render URL here: <a href="REPLACE_WITH_RENDER_URL">Live Demo (Render)</a> -->
-                </section>`,
-            'Project Experience': `
-                <section>
-                    <h3>Hardware and System Integration Lead</h3>
-                    <p><strong>Smart Shopping Cart Prototype</strong> · Sep 2026–Oct 2026</p>
-                    <ul>
-                        <li>Worked in a five-member student engineering team.</li>
-                        <li>Programmed the ESP32-WROVER, calibrated HX711 load cells, and integrated the RC522 RFID reader.</li>
-                        <li>Coordinated with teammates developing the database and mobile application.</li>
-                    </ul>
-                </section>
-                <hr>
-                <section>
-                    <h3>Open-source and cloud deployment workflow</h3>
-                    <ul>
-                        <li>Maintain version-controlled repositories using Git and VS Code under <a href="https://github.com/MSD-678" target="_blank" rel="noopener noreferrer">github.com/MSD-678</a>.</li>
-                        <li>Deploy web services and static frontends on <a href="https://render.com" target="_blank" rel="noopener noreferrer">Render</a>.</li>
-                    </ul>
-                </section>`
+            Featured: '<div class="project-list"></div>',
+            Experience: `
+                <p class="project-experience-intro">Academic, systems, and open-source work in chronological order.</p>
+                <div class="project-list"></div>`,
+            'On Hold': '<div class="project-list"></div>'
         };
 
         let isAdmin = false;
         let currentSection = 'educationProfile';
         let currentItem = 'Education';
+        let siteContent = null;
+        const projectItems = { featured: 'Featured', experience: 'Experience', hold: 'On Hold' };
 
         function getSectionItems(section) {
             return navData[section].filter(item => item !== 'Inbox' || isAdmin);
@@ -243,6 +189,7 @@
             });
 
             const sideNav = document.getElementById('sideNav');
+            sideNav.hidden = section === 'projects';
             sideNav.innerHTML = '<p class="sidebar-label">EXPLORE</p>';
             selectedItems.forEach(sidebarItem => {
                 const button = document.createElement('button');
@@ -280,42 +227,242 @@
             }
         }
 
-        function renderProjects(projects) {
-            const addButton = isAdmin
-                ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-project">+ Add Project</button></div>'
-                : '';
-            if (projects.length === 0) {
-                return `${addButton}<p class="empty-state">No projects added yet.</p>`;
+        function safeExternalHref(value) {
+            try {
+                const url = new URL(value);
+                return url.protocol === 'https:' || url.protocol === 'http:' ? escapeHtml(url.href) : '';
+            } catch {
+                return '';
             }
+        }
 
-            const sortedProjects = projects
+        function isRenderDeployment(value) {
+            try {
+                const url = new URL(value);
+                return (url.protocol === 'https:' || url.protocol === 'http:') &&
+                    (url.hostname === 'onrender.com' || url.hostname.endsWith('.onrender.com'));
+            } catch {
+                return false;
+            }
+        }
+
+        function projectAddButton(category) {
+            if (!isAdmin) return '';
+            const label = category === 'featured'
+                ? 'Featured Project'
+                : category === 'hold'
+                    ? 'On-Hold Project'
+                    : 'Experience Project';
+            return `<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-project" data-category="${category}">+ Add ${label}</button></div>`;
+        }
+
+        function projectActions(project) {
+            if (!isAdmin) return '';
+            const persistent = project.source === 'firestore';
+            return `<div class="admin-card-actions">
+                <button type="button" class="admin-action" data-action="edit-project" data-id="${escapeHtml(project.id)}">Edit</button>
+                ${persistent ? `<button type="button" class="admin-action danger" data-action="delete-project" data-id="${escapeHtml(project.id)}">Delete</button>` : ''}
+            </div>`;
+        }
+
+        function projectStack(project) {
+            const values = Array.isArray(project.techStack)
+                ? project.techStack
+                : String(project.techStack || project.stack || '').split(',');
+            return values.map(value => String(value).trim()).filter(Boolean);
+        }
+
+        function projectLinks(project) {
+            const legacyLinks = [
+                project.githubUrl && { label: 'GitHub', url: project.githubUrl },
+                (project.liveUrl || project.demoUrl) && { label: 'Live Demo', url: project.liveUrl || project.demoUrl }
+            ].filter(Boolean);
+            const links = Array.isArray(project.links) ? project.links : legacyLinks;
+            const seenUrls = new Set();
+            return links.filter(link => link && typeof link === 'object').map(link => {
+                const href = safeExternalHref(link.url);
+                if (!href || !link.label || seenUrls.has(href)) return '';
+                seenUrls.add(href);
+                return `<a class="project-link-pill" href="${href}" target="_blank" rel="noopener noreferrer">
+                    <span>${escapeHtml(link.label)}</span>
+                    <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                        <path d="M6 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V10M8 2h6v6M14 2 7 9" />
+                    </svg>
+                </a>`;
+            }).join('');
+        }
+
+        function renderDeploymentBadge(project) {
+            const links = Array.isArray(project.links) ? project.links : [
+                project.liveUrl && { label: 'Live Demo', url: project.liveUrl },
+                project.demoUrl && { label: 'Live Demo', url: project.demoUrl }
+            ].filter(Boolean);
+            const deployment = links.find(link => link && isRenderDeployment(link.url));
+            const href = deployment && safeExternalHref(deployment.url);
+            return href
+                ? `<a class="render-badge" href="${href}" target="_blank" rel="noopener noreferrer">Live on Render</a>`
+                : '';
+        }
+
+        function renderProjects(projects, category) {
+            const categoryProjects = projects
+                .filter(project => project.category === category)
                 .slice()
                 .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0));
-            return `${addButton}
-                ${sortedProjects.map(project => {
-                    const githubLink = safeExternalLink(project.githubUrl, 'GitHub');
-                    const demoLink = safeExternalLink(project.demoUrl, 'Live Demo');
-                    const links = [githubLink, demoLink].filter(Boolean).join(' · ') || 'Links coming soon.';
-                    return `<section>
-                            <div class="admin-card-heading">
-                                <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
-                                ${isAdmin ? `<div class="admin-card-actions">
-                                    <button type="button" class="admin-action" data-action="edit-project" data-id="${escapeHtml(project.id)}">Edit</button>
-                                    <button type="button" class="admin-action danger" data-action="delete-project" data-id="${escapeHtml(project.id)}">Delete</button>
-                                </div>` : ''}
-                            </div>
-                        <ul>
-                            <li><strong>Problem / Goal:</strong> ${escapeHtml(project.problem)}</li>
-                            <li><strong>Tech Stack:</strong> ${escapeHtml(project.stack)}</li>
-                            <li><strong>Links:</strong> ${links}</li>
-                        </ul>
-                    </section>`;
-                }).join('<hr>')}`;
+            const cards = categoryProjects.length
+                ? categoryProjects.map(project => {
+                    const stack = projectStack(project);
+                    return `<article class="project-card ${category === 'featured' ? 'featured-project-card' : ''} ${category === 'hold' ? 'on-hold-project-card' : 'experience-project-row'}">
+                        <div class="project-card-heading">
+                            <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
+                            ${category === 'featured' ? '<span class="featured-badge">Featured</span>' : ''}
+                            ${projectActions(project)}
+                        </div>
+                        <p class="project-description">${escapeHtml(project.problem || 'Project details are available in the repository.')}</p>
+                        ${category === 'hold' && project.holdReason ? `<p class="hold-reason"><strong>Reason for Hold:</strong> ${escapeHtml(project.holdReason)}</p>` : ''}
+                        ${stack.length ? `<div class="project-tags" aria-label="Technology stack">${stack.map(tag => `<span class="project-tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+                        ${renderDeploymentBadge(project)}
+                        <div class="project-links">${projectLinks(project)}</div>
+                    </article>`;
+                }).join('')
+                : `<p class="empty-state">No ${category === 'hold' ? 'on-hold' : category} projects yet.</p>`;
+            return `${projectAddButton(category)}${cards}`;
+        }
+
+        function projectTabsMarkup(activeItem) {
+            return `<nav class="project-tabs" role="tablist" aria-label="Project categories">
+                ${Object.entries(projectItems).map(([category, item]) => `<button type="button" role="tab" data-project-tab="${category}" aria-selected="${item === activeItem}">${escapeHtml(item)}</button>`).join('')}
+            </nav>`;
+        }
+
+        function renderProfileHeader() {
+            const profile = siteContent?.profile || {
+                name: 'Mokshitha Ch',
+                bio: 'B.E. Computer Science & Engineering student at R.M.D. Engineering College.',
+                githubUrl: 'https://github.com/MSD-678',
+                linkedinUrl: 'https://www.linkedin.com/in/chereddy-mokshitha-reddy-7ab800411/',
+                liveRenderUrl: window.location.origin
+            };
+            document.getElementById('profileName').textContent = profile.name || 'Mokshitha Ch';
+            document.getElementById('profileBio').textContent = profile.bio || '';
+            document.getElementById('profileQuickLinks').innerHTML = [
+                safeExternalLink(profile.githubUrl, 'GitHub'),
+                safeExternalLink(profile.linkedinUrl, 'LinkedIn'),
+                safeExternalLink(profile.liveRenderUrl, 'Live Render Portfolio')
+            ].filter(Boolean).join('');
+            document.getElementById('editProfileButton').hidden = !isAdmin;
+        }
+
+        function renderEducationContent() {
+            const entries = (siteContent?.education?.entries || [])
+                .map((entry, index) => ({ entry, index }))
+                .sort((first, second) => (Number(first.entry.order) || 0) - (Number(second.entry.order) || 0));
+            const list = entries.length
+                ? entries.map(({ entry, index }) => `<section class="education-entry">
+                    <div class="admin-card-heading">
+                        <div>
+                            <h3>${escapeHtml(entry.program || 'Education')}</h3>
+                            <p><strong>${escapeHtml(entry.institution || '')}</strong>${entry.period ? ` · ${escapeHtml(entry.period)}` : ''}</p>
+                        </div>
+                        ${isAdmin ? `<div class="admin-card-actions">
+                            <button type="button" class="admin-action" data-action="edit-education" data-index="${index}">Edit</button>
+                            <button type="button" class="admin-action danger" data-action="delete-education" data-index="${index}">Delete</button>
+                        </div>` : ''}
+                    </div>
+                    ${entry.result ? `<p><strong>Result:</strong> ${escapeHtml(entry.result)}</p>` : ''}
+                    ${entry.details ? `<p class="education-details">${escapeHtml(entry.details)}</p>` : ''}
+                </section>`).join('')
+                : '<p class="empty-state">No education entries added yet.</p>';
+            return `${isAdmin ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-education">+ Add Education</button></div>' : ''}${list}`;
+        }
+
+        function renderSkillsContent() {
+            const categories = siteContent?.skills?.categories || [];
+            const list = categories.length
+                ? categories.map((category, categoryIndex) => `<section class="skill-category">
+                    <div class="admin-card-heading">
+                        <h3>${escapeHtml(category.title || 'Skills')}</h3>
+                        ${isAdmin ? `<div class="admin-card-actions">
+                            <button type="button" class="admin-action" data-action="edit-skill-category" data-category-index="${categoryIndex}">Edit</button>
+                            <button type="button" class="admin-action danger" data-action="delete-skill-category" data-category-index="${categoryIndex}">Delete</button>
+                        </div>` : ''}
+                    </div>
+                    <div class="skill-tag-list">${(category.skills || []).map((skill, skillIndex) => `<span class="skill-tag-item">
+                        <span class="project-tag">${escapeHtml(skill)}</span>
+                        ${isAdmin ? `<button type="button" class="skill-tag-control" data-action="edit-skill" data-category-index="${categoryIndex}" data-skill-index="${skillIndex}" aria-label="Edit ${escapeHtml(skill)}">Edit</button>
+                        <button type="button" class="skill-tag-control danger" data-action="delete-skill" data-category-index="${categoryIndex}" data-skill-index="${skillIndex}" aria-label="Delete ${escapeHtml(skill)}">×</button>` : ''}
+                    </span>`).join('')}
+                    ${isAdmin ? `<button type="button" class="admin-action" data-action="add-skill" data-category-index="${categoryIndex}">+ Add Skill</button>` : ''}
+                    </div>
+                </section>`).join('')
+                : '<p class="empty-state">No skill categories added yet.</p>';
+            return `${isAdmin ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-skill-category">+ Add Category</button></div>' : ''}${list}`;
+        }
+
+        function renderPersonalDetailsContent() {
+            const details = siteContent?.personalDetails || {};
+            return `<section class="personal-details-card">
+                <div class="admin-card-heading">
+                    <h3>Personal Details</h3>
+                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit</button>' : ''}
+                </div>
+                ${details.hostelDetails ? `<p><strong>Hostel:</strong> ${escapeHtml(details.hostelDetails)}</p>` : ''}
+                ${details.homeDetails ? `<p><strong>Home:</strong> ${escapeHtml(details.homeDetails)}</p>` : ''}
+            </section>`;
+        }
+
+        function renderContactContent() {
+            const details = siteContent?.personalDetails || {};
+            const prompt = escapeHtml(details.contactPrompt || 'Send a message using the form below.');
+            const form = contentData.Contact.replace('<p>Send a message using the form below.</p>', '');
+            return `${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Contact Details</button>' : ''}<p>${prompt}</p>${form}`;
+        }
+
+        function renderEmailContent() {
+            const profile = siteContent?.profile || {};
+            return `<div class="admin-card-heading">
+                    <h3>Profiles and contact</h3>
+                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-profile">Edit Profile</button>' : ''}
+                </div>
+                <ul>
+                    <li><strong>Email:</strong> <a href="mailto:chmokshitha7@gmail.com">chmokshitha7@gmail.com</a></li>
+                    ${profile.linkedinUrl ? `<li>${safeExternalLink(profile.linkedinUrl, 'LinkedIn')}</li>` : ''}
+                    ${profile.githubUrl ? `<li>${safeExternalLink(profile.githubUrl, 'GitHub')}</li>` : ''}
+                    ${profile.liveRenderUrl ? `<li>${safeExternalLink(profile.liveRenderUrl, 'Live Render Portfolio')}</li>` : ''}
+                </ul>`;
+        }
+
+        function getContentMarkup(item) {
+            if (projectItems && Object.values(projectItems).includes(item)) {
+                return `${projectTabsMarkup(item)}${contentData[item]}`;
+            }
+            if (item === 'Education' && siteContent) return renderEducationContent();
+            if (item === 'Skills' && siteContent) return renderSkillsContent();
+            if (item === 'Address' && siteContent) return renderPersonalDetailsContent();
+            if (item === 'Email' && siteContent) return renderEmailContent();
+            if (item === 'Phone') {
+                return `<h3>Phone</h3>
+                    ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Personal Details</button>' : ''}
+                    <p><a class="request-number-button" href="mailto:chmokshitha7@gmail.com?subject=Contact%20Number%20Request%20-%20Portfolio&amp;body=Hi%20Mokshitha%2C%0A%0AI%20visited%20your%20portfolio%20and%20would%20like%20to%20request%20your%20contact%20number.%0A%0AName%3A%20%0AReason%3A%20">Request Number via Email</a></p>
+                    <button type="button" class="text-link-button" data-action="phone-request">Or send via Contact Form</button>`;
+            }
+            if (item === 'Contact' && siteContent) return renderContactContent();
+            return contentData[item];
+        }
+
+        function openContactRequest(event) {
+            event.preventDefault();
+            openSection('personalDetails', 'Contact');
+            const message = document.getElementById('contactMessage');
+            if (message) {
+                message.value = 'Hi Mokshitha, I would like to request your phone number for...';
+                message.focus();
+            }
         }
 
         function renderCertifications(certifications) {
             const list = certifications.length === 0
-                ? '<p class="empty-state">No certifications added yet.</p>'
+                ? (isAdmin ? '<p class="empty-state">No certifications added yet.</p>' : '')
                 : certifications.map(certification => {
                 const credentialLink = safeExternalLink(certification.credentialUrl, 'View credential');
                 return `<section>
@@ -364,7 +511,7 @@
         }
 
         async function openContent(item, section, updateUrl = true) {
-            const content = contentData[item];
+            const content = getContentMarkup(item);
             if (content === undefined) return;
             if (item === 'Inbox' && !isAdmin) return;
 
@@ -393,18 +540,31 @@
             }
 
             const mainContent = document.getElementById('mainContent');
-            mainContent.innerHTML = `<h2>${item}</h2>${content}`;
+            const heading = item === 'Featured'
+                ? 'Featured Projects'
+                : item === 'Experience'
+                    ? 'Project Experience'
+                    : item;
+            mainContent.innerHTML = `<h2>${heading}</h2>${content}`;
             mainContent.classList.remove('fade-in');
             void mainContent.offsetWidth;
             mainContent.classList.add('fade-in');
 
             const renderId = ++currentRender;
-            if (item === 'Featured Projects' || item === 'Certifications' || item === 'Inbox') {
+            const isProjectTab = Object.values(projectItems).includes(item);
+            if (isProjectTab || item === 'Certifications' || item === 'Inbox') {
                 try {
                     const database = await getDatabaseModule();
                     if (!database.isFirebaseConfigured()) return;
+                    const category = isProjectTab
+                        ? Object.keys(projectItems).find(key => projectItems[key] === item)
+                        : '';
+                    const projectList = isProjectTab ? mainContent.querySelector('.project-list') : null;
+                    if (projectList) {
+                        projectList.innerHTML = renderProjects(database.getDefaultProjects(), category);
+                    }
 
-                    const records = item === 'Featured Projects'
+                    const records = isProjectTab
                         ? await database.getProjects()
                         : item === 'Certifications'
                             ? await database.getCertifications()
@@ -412,23 +572,155 @@
                     if (renderId !== currentRender || !records) return;
 
                     const contentContainer = document.createElement('div');
-                    contentContainer.innerHTML = item === 'Featured Projects'
-                        ? renderProjects(records)
-                        : item === 'Certifications'
+                    if (isProjectTab) {
+                        contentContainer.className = `project-list project-panel project-panel-${category} ${category === 'experience' ? 'experience-project-list' : ''}`;
+                        contentContainer.innerHTML = renderProjects(records, category);
+                    } else {
+                        contentContainer.innerHTML = item === 'Certifications'
                             ? renderCertifications(records)
                             : renderMessages(records);
-                    mainContent.replaceChildren(mainContent.querySelector('h2'), contentContainer);
-                } catch (error) {
-                    console.error(`Could not load ${item.toLowerCase()} from Firestore.`, error);
-                    const status = document.getElementById('adminStatus');
-                    if (item === 'Inbox' || isAdmin) {
-                        status.textContent = `Could not load ${item.toLowerCase()}.`;
                     }
+                    if (projectList) {
+                        projectList.replaceWith(contentContainer);
+                    } else {
+                        mainContent.replaceChildren(mainContent.querySelector('h2'), contentContainer);
+                    }
+                } catch (error) {
+                    console.error(`Could not load ${item.toLowerCase()}.`, error);
+                    const status = document.getElementById('adminStatus');
+                    status.textContent = `Could not load ${item.toLowerCase()}: ${error.message || 'Please try again.'}`;
                 }
             }
         }
 
+        function openSiteContentEditor(sectionKey, operation, title, fields, record = {}, indexes = {}) {
+            const dialog = document.createElement('dialog');
+            dialog.className = 'admin-dialog';
+            dialog.setAttribute('aria-labelledby', 'siteEditorTitle');
+            dialog.innerHTML = `<form class="site-content-editor" data-section="${sectionKey}" data-operation="${operation}" data-entry-index="${indexes.entryIndex ?? ''}" data-category-index="${indexes.categoryIndex ?? ''}" data-skill-index="${indexes.skillIndex ?? ''}">
+                <div class="admin-card-heading">
+                    <h2 id="siteEditorTitle">${escapeHtml(title)}</h2>
+                    <button type="button" class="admin-action" data-action="close-editor" aria-label="Close">Close</button>
+                </div>
+                ${fields.map(([name, label, inputType, required]) => {
+                    const value = record[name] ?? '';
+                    const control = inputType === 'textarea'
+                        ? `<textarea id="site-${name}" name="${name}" rows="5" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea>`
+                        : `<input id="site-${name}" name="${name}" type="${inputType}" value="${escapeHtml(value)}" ${required ? 'required' : ''}>`;
+                    return `<label for="site-${name}">${label}</label>${control}`;
+                }).join('')}
+                <div class="admin-dialog-actions">
+                    <button type="button" class="admin-action" data-action="close-editor">Cancel</button>
+                    <button type="submit" class="admin-action primary">Save</button>
+                </div>
+                <p class="admin-form-status" role="status" aria-live="polite"></p>
+            </form>`;
+            document.body.appendChild(dialog);
+            dialog.addEventListener('close', () => dialog.remove(), { once: true });
+            dialog.showModal();
+        }
+
+        async function persistSiteSection(sectionKey, data) {
+            const database = await getDatabaseModule();
+            await database.saveSiteSection(sectionKey, data);
+            siteContent = { ...siteContent, [sectionKey]: data };
+            renderProfileHeader();
+            await openContent(currentItem, currentSection, false);
+            document.getElementById('adminStatus').textContent = 'Changes saved.';
+        }
+
+        async function saveSiteContentEditor(form) {
+            const submitButton = form.querySelector('[type="submit"]');
+            const status = form.querySelector('.admin-form-status');
+            const values = Object.fromEntries(new FormData(form).entries());
+            const sectionKey = form.dataset.section;
+            const operation = form.dataset.operation;
+            const entryIndex = Number(form.dataset.entryIndex);
+            const categoryIndex = Number(form.dataset.categoryIndex);
+            const skillIndex = Number(form.dataset.skillIndex);
+            const currentData = siteContent[sectionKey];
+            let nextData = { ...currentData };
+
+            if (sectionKey === 'profile' || sectionKey === 'personalDetails') {
+                nextData = { ...currentData, ...values };
+            } else if (sectionKey === 'education') {
+                const entries = currentData.entries.slice();
+                if (operation === 'add-education') {
+                    entries.push({ ...values, id: `education-${Date.now()}`, order: entries.length + 1 });
+                } else {
+                    entries[entryIndex] = { ...entries[entryIndex], ...values };
+                }
+                nextData.entries = entries;
+            } else if (sectionKey === 'skills') {
+                const categories = currentData.categories.map(category => ({
+                    ...category,
+                    skills: [...(category.skills || [])]
+                }));
+                if (operation === 'add-skill-category') {
+                    categories.push({
+                        id: `skill-category-${Date.now()}`,
+                        title: values.title,
+                        skills: String(values.skills || '').split(/\r?\n/).map(skill => skill.trim()).filter(Boolean)
+                    });
+                } else if (operation === 'edit-skill-category') {
+                    categories[categoryIndex] = {
+                        ...categories[categoryIndex],
+                        title: values.title,
+                        skills: String(values.skills || '').split(/\r?\n/).map(skill => skill.trim()).filter(Boolean)
+                    };
+                } else if (operation === 'add-skill') {
+                    categories[categoryIndex].skills.push(values.skill);
+                } else if (operation === 'edit-skill') {
+                    categories[categoryIndex].skills[skillIndex] = values.skill;
+                }
+                nextData.categories = categories;
+            }
+
+            submitButton.disabled = true;
+            status.textContent = '';
+            try {
+                await persistSiteSection(sectionKey, nextData);
+                form.closest('dialog').close();
+            } catch (error) {
+                console.error('Could not save site content.', error);
+                status.textContent = error.message || 'Could not save changes.';
+                submitButton.disabled = false;
+            }
+        }
+
+        async function deleteSiteContentItem(sectionKey, operation, indexes) {
+            if (!window.confirm('Delete this item? This cannot be undone.')) return;
+            const currentData = siteContent[sectionKey];
+            let nextData = { ...currentData };
+            if (sectionKey === 'education') {
+                nextData.entries = currentData.entries.filter((entry, index) => index !== indexes.entryIndex);
+            } else if (sectionKey === 'skills') {
+                const categories = currentData.categories.map(category => ({
+                    ...category,
+                    skills: [...(category.skills || [])]
+                }));
+                if (operation === 'delete-skill-category') {
+                    categories.splice(indexes.categoryIndex, 1);
+                } else {
+                    categories[indexes.categoryIndex].skills.splice(indexes.skillIndex, 1);
+                }
+                nextData.categories = categories;
+            }
+
+            try {
+                await persistSiteSection(sectionKey, nextData);
+            } catch (error) {
+                console.error('Could not delete site content.', error);
+                document.getElementById('adminStatus').textContent = error.message || 'Could not delete item.';
+            }
+        }
+
         document.addEventListener('submit', async event => {
+            if (event.target.matches('.site-content-editor')) {
+                event.preventDefault();
+                await saveSiteContentEditor(event.target);
+                return;
+            }
             if (event.target.matches('.admin-editor-form')) {
                 event.preventDefault();
                 await saveAdminRecord(event.target);
@@ -471,14 +763,39 @@
             }
         });
 
+        function editorProjectLinks(record) {
+            if (Array.isArray(record.links)) return record.links;
+            return [
+                record.githubUrl && { label: 'GitHub Repo', url: record.githubUrl },
+                (record.liveUrl || record.demoUrl) && { label: 'Live Demo', url: record.liveUrl || record.demoUrl }
+            ].filter(Boolean);
+        }
+
+        function projectLinkRow(link = {}) {
+            return `<div class="project-link-row">
+                <label>Label<input name="linkLabel" type="text" value="${escapeHtml(link.label || '')}" maxlength="80"></label>
+                <label>URL<input name="linkUrl" type="url" value="${escapeHtml(link.url || '')}"></label>
+                <button type="button" class="admin-action danger" data-action="remove-project-link">Remove</button>
+            </div>`;
+        }
+
+        function updateProjectHoldField(form) {
+            const isOnHold = form.elements.category.value === 'hold';
+            const field = form.querySelector('.project-hold-field');
+            field.hidden = !isOnHold;
+            field.querySelector('textarea').required = isOnHold;
+        }
+
         function openAdminEditor(type, record = {}) {
             const isProject = type === 'project';
+            const recordId = !isProject || record.source === 'firestore' ? record.id : '';
             const fields = isProject
                 ? [
                     ['title', 'Title', 'text', true],
+                    ['category', 'Category', 'select', true],
                     ['problem', 'Problem', 'textarea', true],
-                    ['stack', 'Tech Stack', 'text', true],
-                    ['githubUrl', 'GitHub URL', 'url', false],
+                    ['techStack', 'Tech Stack', 'textarea', true],
+                    ['holdReason', 'Reason for Hold', 'textarea', false],
                     ['order', 'Display Order', 'number', true]
                 ]
                 : [
@@ -490,18 +807,42 @@
             const dialog = document.createElement('dialog');
             dialog.className = 'admin-dialog';
             dialog.setAttribute('aria-labelledby', 'adminEditorTitle');
-            dialog.innerHTML = `<form class="admin-editor-form" data-type="${type}" data-id="${escapeHtml(record.id || '')}">
+            const categoryValue = ['featured', 'experience', 'hold'].includes(record.category)
+                ? record.category
+                : 'experience';
+            dialog.innerHTML = `<form class="admin-editor-form" data-type="${type}" data-id="${escapeHtml(recordId || '')}">
                 <div class="admin-card-heading">
-                    <h2 id="adminEditorTitle">${record.id ? 'Edit' : 'Add'} ${isProject ? 'Project' : 'Certification'}</h2>
+                    <h2 id="adminEditorTitle">${record.title ? 'Edit' : 'Add'} ${isProject ? 'Project' : 'Certification'}</h2>
                     <button type="button" class="admin-action" data-action="close-editor" aria-label="Close">Close</button>
                 </div>
                 ${fields.map(([name, label, inputType, required]) => {
-                    const value = name === 'year' ? record.year || record.date || '' : record[name] ?? '';
+                    const value = name === 'year'
+                        ? record.year || record.date || ''
+                        : name === 'order'
+                            ? record.order ?? 1
+                        : name === 'techStack'
+                            ? record.techStack ?? record.stack ?? ''
+                            : name === 'category'
+                                ? categoryValue
+                                : record[name] ?? '';
                     const control = inputType === 'textarea'
                         ? `<textarea id="admin-${name}" name="${name}" rows="4" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea>`
+                        : inputType === 'select'
+                            ? `<select id="admin-${name}" name="${name}" ${required ? 'required' : ''}>
+                                <option value="featured" ${value === 'featured' ? 'selected' : ''}>Featured</option>
+                                <option value="experience" ${value === 'experience' ? 'selected' : ''}>Experience</option>
+                                <option value="hold" ${value === 'hold' ? 'selected' : ''}>On Hold</option>
+                            </select>`
                         : `<input id="admin-${name}" name="${name}" type="${inputType}" value="${escapeHtml(value)}" ${required ? 'required' : ''}>`;
-                    return `<label for="admin-${name}">${label}</label>${control}`;
+                    return name === 'holdReason'
+                        ? `<div class="project-hold-field"><label for="admin-${name}">${label}</label>${control}</div>`
+                        : `<label for="admin-${name}">${label}</label>${control}`;
                 }).join('')}
+                ${isProject ? `<fieldset class="project-link-builder">
+                    <legend>Project Links</legend>
+                    <div class="project-link-list">${editorProjectLinks(record).map(projectLinkRow).join('')}</div>
+                    <button type="button" class="admin-action" data-action="add-project-link">+ Add Link</button>
+                </fieldset>` : ''}
                 <div class="admin-dialog-actions">
                     <button type="button" class="admin-action" data-action="close-editor">Cancel</button>
                     <button type="submit" class="admin-action primary">Save</button>
@@ -510,6 +851,10 @@
             </form>`;
             document.body.appendChild(dialog);
             dialog.addEventListener('close', () => dialog.remove(), { once: true });
+            if (isProject) {
+                dialog.querySelector('[name="category"]').addEventListener('change', () => updateProjectHoldField(dialog.querySelector('form')));
+                updateProjectHoldField(dialog.querySelector('form'));
+            }
             dialog.showModal();
         }
 
@@ -520,7 +865,15 @@
             const type = form.dataset.type;
             const id = form.dataset.id || undefined;
             const data = Object.fromEntries(formData.entries());
-            if (type === 'project') data.order = Number(data.order);
+            if (type === 'project') {
+                data.order = Number(data.order);
+                data.links = [...form.querySelectorAll('.project-link-row')].map(row => ({
+                    label: row.querySelector('[name="linkLabel"]').value.trim(),
+                    url: row.querySelector('[name="linkUrl"]').value.trim()
+                })).filter(link => link.label && link.url);
+                delete data.linkLabel;
+                delete data.linkUrl;
+            }
             submitButton.disabled = true;
             status.textContent = '';
             try {
@@ -541,11 +894,100 @@
         }
 
         document.addEventListener('click', async event => {
+            const projectTab = event.target.closest('[data-project-tab]');
+            if (projectTab) {
+                openSection('projects', projectItems[projectTab.dataset.projectTab]);
+                return;
+            }
             const button = event.target.closest('[data-action]');
             if (!button) return;
             const action = button.dataset.action;
+            if (action === 'phone-request') {
+                openSection('personalDetails', 'Contact');
+                const message = document.getElementById('contactMessage');
+                if (message) {
+                    message.value = 'Hi Mokshitha, I would like to request your phone number for...';
+                    message.focus();
+                }
+                return;
+            }
+            if (action === 'edit-profile') {
+                openSiteContentEditor('profile', 'edit-profile', 'Edit Profile', [
+                    ['name', 'Name', 'text', true],
+                    ['bio', 'Academic Bio', 'textarea', true],
+                    ['githubUrl', 'GitHub URL', 'url', false],
+                    ['linkedinUrl', 'LinkedIn URL', 'url', false],
+                    ['liveRenderUrl', 'Live Render URL', 'url', false]
+                ], siteContent.profile);
+                return;
+            }
+            if (action === 'edit-personal-details') {
+                openSiteContentEditor('personalDetails', 'edit-personal-details', 'Edit Personal Details', [
+                    ['hostelDetails', 'Hostel Details', 'text', false],
+                    ['homeDetails', 'Home Details', 'text', false],
+                    ['contactPrompt', 'Contact Form Intro', 'textarea', false]
+                ], siteContent.personalDetails);
+                return;
+            }
+            if (action === 'add-education' || action === 'edit-education') {
+                const entryIndex = Number(button.dataset.index);
+                const record = action === 'edit-education'
+                    ? siteContent.education.entries[entryIndex]
+                    : {};
+                openSiteContentEditor('education', action, `${action === 'add-education' ? 'Add' : 'Edit'} Education`, [
+                    ['program', 'Program', 'text', true],
+                    ['institution', 'Institution', 'text', true],
+                    ['period', 'Period', 'text', true],
+                    ['result', 'Result', 'text', false],
+                    ['details', 'Details', 'textarea', false]
+                ], record, { entryIndex });
+                return;
+            }
+            if (action === 'delete-education') {
+                await deleteSiteContentItem('education', action, { entryIndex: Number(button.dataset.index) });
+                return;
+            }
+            if (action === 'add-skill-category' || action === 'edit-skill-category') {
+                const categoryIndex = Number(button.dataset.categoryIndex);
+                const category = action === 'edit-skill-category'
+                    ? siteContent.skills.categories[categoryIndex]
+                    : {};
+                const record = { ...category, skills: (category.skills || []).join('\n') };
+                openSiteContentEditor('skills', action, `${action === 'add-skill-category' ? 'Add' : 'Edit'} Skill Category`, [
+                    ['title', 'Category Name', 'text', true],
+                    ['skills', 'Skills (one per line)', 'textarea', false]
+                ], record, { categoryIndex });
+                return;
+            }
+            if (action === 'add-skill' || action === 'edit-skill') {
+                const categoryIndex = Number(button.dataset.categoryIndex);
+                const skillIndex = Number(button.dataset.skillIndex);
+                const skill = action === 'edit-skill'
+                    ? siteContent.skills.categories[categoryIndex].skills[skillIndex]
+                    : '';
+                openSiteContentEditor('skills', action, `${action === 'add-skill' ? 'Add' : 'Edit'} Skill`, [
+                    ['skill', 'Skill', 'text', true]
+                ], { skill }, { categoryIndex, skillIndex });
+                return;
+            }
+            if (action === 'delete-skill' || action === 'delete-skill-category') {
+                await deleteSiteContentItem('skills', action, {
+                    categoryIndex: Number(button.dataset.categoryIndex),
+                    skillIndex: Number(button.dataset.skillIndex)
+                });
+                return;
+            }
             if (action === 'add-project') {
-                openAdminEditor('project');
+                openAdminEditor('project', { category: button.dataset.category || 'experience' });
+                return;
+            }
+            if (action === 'add-project-link') {
+                const form = button.closest('form');
+                form.querySelector('.project-link-list').insertAdjacentHTML('beforeend', projectLinkRow());
+                return;
+            }
+            if (action === 'remove-project-link') {
+                button.closest('.project-link-row').remove();
                 return;
             }
             if (action === 'add-certification') {
@@ -598,31 +1040,59 @@
                 console.error('Admin sign-in failed.', error);
                 status.textContent = error.message === 'Unauthorized account'
                     ? 'This Google account is not authorized.'
-                    : 'Could not sign in. Please try again.';
+                    : error.code || 'Could not sign in. Please try again.';
             }
         });
 
         async function initializeAdminControls() {
+            let database;
             try {
-                const database = await getDatabaseModule();
-                database.onAdminStateChanged(admin => {
-                    isAdmin = admin;
-                    const button = document.getElementById('adminToggle');
-                    button.textContent = admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin';
-                    button.setAttribute('aria-label', admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin sign in');
-                    if (currentSection === 'personalDetails') {
-                        openSection(currentSection, !admin && currentItem === 'Inbox' ? 'Contact' : currentItem, false);
-                    } else if (['Featured Projects', 'Certifications', 'Inbox'].includes(currentItem)) {
-                        if (!admin && currentItem === 'Inbox') {
-                            openSection('personalDetails', 'Contact', false);
-                        } else {
-                            openContent(currentItem, currentSection, false);
-                        }
-                    }
-                });
+                database = await getDatabaseModule();
             } catch (error) {
                 console.error('Could not initialize admin sign-in.', error);
+                const status = document.getElementById('adminStatus');
+                status.textContent = error.code || error.message || 'Could not initialize admin sign-in.';
+                return;
             }
+
+            try {
+                await database.completeRedirectSignIn();
+            } catch (error) {
+                console.error('Could not complete admin redirect sign-in.', error);
+                const status = document.getElementById('adminStatus');
+                status.textContent = error.message === 'Unauthorized account'
+                    ? 'This Google account is not authorized.'
+                    : error.code || error.message || 'Could not complete admin sign-in.';
+            }
+
+            siteContent = database.getDefaultSiteContent();
+            renderProfileHeader();
+            try {
+                siteContent = await database.fetchSiteContent();
+            } catch (error) {
+                console.error('Could not load saved site content; displaying defaults.', error);
+                document.getElementById('adminStatus').textContent =
+                    `Could not load saved site content: ${error.message || 'Displaying defaults.'}`;
+            }
+            await openContent(currentItem, currentSection, false);
+
+            database.onAdminStateChanged(admin => {
+                isAdmin = admin;
+                const button = document.getElementById('adminToggle');
+                button.textContent = admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin';
+                button.setAttribute('aria-label', admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin sign in');
+                renderProfileHeader();
+                if (currentSection === 'personalDetails') {
+                    openSection(currentSection, !admin && currentItem === 'Inbox' ? 'Contact' : currentItem, false);
+                } else if (Object.values(projectItems).includes(currentItem) ||
+                    ['Education', 'Skills', 'Certifications', 'Inbox'].includes(currentItem)) {
+                    if (!admin && currentItem === 'Inbox') {
+                        openSection('personalDetails', 'Contact', false);
+                    } else {
+                        openContent(currentItem, currentSection, false);
+                    }
+                }
+            });
         }
 
         function openFromHash(updateUrl = false) {
