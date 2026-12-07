@@ -38,6 +38,8 @@ const app = initializeApp(firebaseConfig);
 const firestore = getFirestore(app);
 const auth = getAuth(app);
 const adminEmail = 'chmokshitha7@gmail.com';
+const githubActivityUrl = 'https://api.github.com/users/MSD-678/events/public?per_page=10';
+const githubReposUrl = 'https://api.github.com/users/MSD-678/repos?sort=updated&per_page=30';
 const blockedProjectTerms = [
     new RegExp(`\\b${String.fromCharCode(101, 115, 112)}(?:32)?\\b`, 'i'),
     new RegExp(`\\b${String.fromCharCode(101, 110, 110, 111, 108)}\\b`, 'i'),
@@ -116,6 +118,7 @@ const initialProjects = [
             { label: 'Live Render App', url: window.location.origin },
             { label: 'GitHub Profile', url: 'https://github.com/MSD-678' }
         ],
+        architectureNotes: 'Serverless BaaS architecture: Render serves static HTML/CSS/JS over HTTPS, Firebase Auth issues verified JWTs for chmokshitha7@gmail.com, and Cloud Firestore Security Rules enforce owner-only writes across siteContent, projects, certifications, and messages.',
         order: 1,
         source: 'firestore'
     },
@@ -126,6 +129,7 @@ const initialProjects = [
         problem: 'Implemented a Java grade analytics and record management application leveraging HashMap for O(1) student lookups and TreeMap for automatically sorted performance rankings.',
         techStack: 'Java, HashMap, TreeMap, Data Structures',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
+        architectureNotes: 'Uses HashMap<String, Student> for O(1) roll-number lookups paired with a TreeMap<Double, List<Student>> comparator structure to maintain real-time sorted merit rankings.',
         order: 1,
         source: 'firestore'
     },
@@ -137,6 +141,7 @@ const initialProjects = [
         holdReason: 'Paused after functional hardware-app prototyping due to team restructuring and reprioritizing 4th-semester CSE coursework.',
         techStack: 'Flutter, Dart, Firebase Realtime DB, Firebase Auth, HX711 Load Cells, RFID',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
+        architectureNotes: 'Dual-channel verification flow: Flutter mobile app pairs via QR session ID, subscribes to Firebase Realtime Database item streams, and cross-checks RFID product reads against differential HX711 load-cell weight deltas.',
         order: 1,
         source: 'firestore'
     },
@@ -148,6 +153,7 @@ const initialProjects = [
         holdReason: 'Placed on hold to focus on core software engineering coursework, data structures, and full-stack web applications.',
         techStack: 'Unreal Engine, Blender, 3D Asset Modeling',
         links: [{ label: 'GitHub Profile', url: 'https://github.com/MSD-678' }],
+        architectureNotes: 'Modular room and environment meshes modeled in Blender using metric scale and -col collision prefixes, exported cleanly into Unreal Engine 5 gameplay blueprints.',
         order: 2,
         source: 'firestore'
     }
@@ -201,6 +207,78 @@ function projectsMatch(first, second) {
 
 export const isFirebaseConfigured = () => true;
 
+export async function fetchGitHubActivity() {
+    try {
+        const response = await fetch(githubActivityUrl, {
+            headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (!response.ok) return null;
+        const events = await response.json();
+        if (!Array.isArray(events)) return null;
+        const latestPush = events
+            .filter(event => event?.type === 'PushEvent' && Number.isFinite(Date.parse(event.created_at)))
+            .sort((first, second) => Date.parse(second.created_at) - Date.parse(first.created_at))[0];
+        return latestPush ? { createdAt: latestPush.created_at } : null;
+    } catch {
+        return null;
+    }
+}
+
+async function fetchGitHubProjects() {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+    try {
+        const response = await fetch(githubReposUrl, {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: controller.signal
+        });
+        if (!response.ok) {
+            console.warn(`GitHub repositories request failed (${response.status}); showing available portfolio projects.`);
+            return [];
+        }
+        const repositories = await response.json();
+        if (!Array.isArray(repositories)) {
+            console.warn('GitHub returned an invalid repository list; showing available portfolio projects.');
+            return [];
+        }
+        return repositories
+            .filter(repository =>
+                repository &&
+                repository.private === false &&
+                !repository.fork &&
+                String(repository.name || '').toLowerCase() !== 'personal-portfolio' &&
+                !containsBlockedContent(repository)
+            )
+            .map((repository, index) => {
+                const links = [
+                    { label: 'GitHub Repo', url: repository.html_url },
+                    repository.homepage && { label: 'Live Demo', url: repository.homepage }
+                ].filter(Boolean);
+                const technologies = [
+                    repository.language,
+                    ...(Array.isArray(repository.topics) ? repository.topics : [])
+                ].filter(value => typeof value === 'string' && value.trim());
+                return {
+                    id: `github-${repository.id}`,
+                    title: repository.name,
+                    category: 'experience',
+                    problem: repository.description || 'Public GitHub repository maintained by MSD-678.',
+                    techStack: [...new Set(technologies)],
+                    links,
+                    architectureNotes: '',
+                    order: 100 + index,
+                    source: 'github'
+                };
+            })
+            .filter(isAllowedProject);
+    } catch (error) {
+        console.warn('Could not load GitHub repositories; showing available portfolio projects.', error);
+        return [];
+    } finally {
+        window.clearTimeout(timeoutId);
+    }
+}
+
 export async function loginAdmin() {
     const provider = new GoogleAuthProvider();
     let credential;
@@ -243,8 +321,11 @@ function requireAdmin() {
 }
 
 export async function getProjects() {
-    const snapshot = await getDocs(collection(firestore, 'projects'));
-    const projects = snapshot.docs.map(document => {
+    const [snapshot, githubProjects] = await Promise.all([
+        getDocs(collection(firestore, 'projects')),
+        fetchGitHubProjects()
+    ]);
+    const savedProjects = snapshot.docs.map(document => {
         const data = document.data();
         const legacyLinks = [
             data.githubUrl && { label: 'GitHub', url: data.githubUrl },
@@ -257,9 +338,20 @@ export async function getProjects() {
             category: ['featured', 'experience', 'hold'].includes(data.category) ? data.category : 'experience',
             techStack: data.techStack ?? data.stack ?? '',
             links: data.links ?? legacyLinks,
-            holdReason: data.holdReason || ''
+            holdReason: data.holdReason || '',
+            architectureNotes: data.architectureNotes || ''
         };
     }).filter(isAllowedProject);
+    const savedTitles = new Set(savedProjects.map(project =>
+        String(project.title || '').trim().toLowerCase()
+    ));
+    const missingDefaults = initialProjects
+        .filter(project =>
+            isAllowedProject(project) &&
+            !savedTitles.has(String(project.title || '').trim().toLowerCase())
+        )
+        .map(project => ({ ...project, source: 'default' }));
+    const projects = [...savedProjects, ...missingDefaults, ...githubProjects];
 
     return projects
         .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0))
@@ -335,18 +427,36 @@ export async function seedDataToCloud() {
     }
 
     const seededProjects = [];
-    if (projectSnapshot.empty) {
-        for (const project of initialProjects) {
+    const updatedProjectNotes = [];
+    const savedTitles = new Set(projectSnapshot.docs.map(document =>
+        String(document.data().title || '').trim().toLowerCase()
+    ));
+    for (const project of initialProjects) {
+        const normalizedTitle = String(project.title || '').trim().toLowerCase();
+        const matchingDocument = projectSnapshot.docs.find(document =>
+            String(document.data().title || '').trim().toLowerCase() === normalizedTitle
+        );
+        if (!savedTitles.has(normalizedTitle)) {
             const { id, source, ...projectData } = project;
-            batch.set(doc(firestore, 'projects', id), projectData);
+            batch.set(doc(collection(firestore, 'projects')), projectData);
             seededProjects.push(project.title);
+            continue;
         }
+        if (!matchingDocument) continue;
+        const existingNotes = matchingDocument.data().architectureNotes;
+        if (typeof existingNotes === 'string' && existingNotes.trim()) continue;
+        batch.set(
+            doc(firestore, 'projects', matchingDocument.id),
+            { architectureNotes: project.architectureNotes },
+            { merge: true }
+        );
+        updatedProjectNotes.push(project.title);
     }
 
-    if (seededSections.length || seededProjects.length) {
+    if (seededSections.length || seededProjects.length || updatedProjectNotes.length) {
         await batch.commit();
     }
-    return { seededSections, seededProjects };
+    return { seededSections, seededProjects, updatedProjectNotes };
 }
 
 export async function saveProject(id, data) {
@@ -369,6 +479,7 @@ export async function saveProject(id, data) {
         ...data,
         category: data.category || 'experience',
         techStack: data.techStack ?? data.stack ?? '',
+        architectureNotes: String(data.architectureNotes ?? '').trim(),
         githubUrl,
         liveUrl,
         links

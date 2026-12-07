@@ -21,6 +21,7 @@
                 <p class="eyebrow">STUDENT PORTFOLIO</p>
                 <h1 id="profileName"></h1>
                 <p id="profileBio"></p>
+                <p id="githubActivity" class="github-activity" role="status" hidden></p>
                 <div class="profile-quick-links" id="profileQuickLinks"></div>
                 <p id="profileEmail" class="profile-email"></p>
                 <button type="button" class="admin-action profile-edit" id="editProfileButton" data-action="edit-profile" hidden>Edit Profile</button>
@@ -28,14 +29,9 @@
         </div>
         <img id="profilePicture" class="profile-pic" alt="Portfolio profile photo" hidden onerror="this.style.display='none'">
     </header>
-    <nav class="nav-horizontal" aria-label="Portfolio sections">
-        <button type="button" onclick="openSection('educationProfile')">Education Profile</button>
-        <button type="button" onclick="openSection('personalDetails')">Personal Details</button>
-        <button type="button" onclick="openSection('projects')">Projects</button>
-    </nav>
     <div class="main-layout">
-        <aside class="nav-vertical" id="sideNav" aria-label="Section details">
-            <p class="sidebar-label">EXPLORE</p>
+        <aside class="nav-vertical" id="sideNav" aria-label="Portfolio sections">
+            <p class="sidebar-label">ON THIS PAGE</p>
         </aside>
         <main id="mainContent" aria-live="polite">
             <div id="contentSkeleton" class="content-skeleton loading-skeleton" aria-hidden="true">
@@ -61,56 +57,114 @@
             <span id="adminStatus" role="status" aria-live="polite"></span>
         </div>
     </footer>
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
     <script>
-        const navData = {
-            educationProfile: ['Education', 'Skills', 'Certifications'],
-            personalDetails: ['Address', 'Email', 'Phone', 'Contact', 'Inbox'],
-            projects: ['Featured', 'Experience', 'On Hold']
-        };
         let isAdmin = false;
-        let currentSection = 'educationProfile';
-        let currentItem = 'Education';
         let siteContent = null;
         let projects = [];
         let certifications = [];
         let contentLoaded = false;
-        const projectItems = { featured: 'Featured', experience: 'Experience', hold: 'On Hold' };
+        let databaseModulePromise;
+        let currentRender = 0;
+        let sectionObserver;
 
-        function getSectionItems(section) {
-            return navData[section].filter(item => item !== 'Inbox' || isAdmin);
+        const sectionLinks = [
+            { id: 'education', label: 'Education' },
+            { id: 'skills', label: 'Skills' },
+            { id: 'certifications', label: 'Certifications' },
+            { id: 'projects', label: 'Projects' },
+            { id: 'personal-details', label: 'Personal Details' },
+            { id: 'contact', label: 'Contact' },
+            { id: 'inbox', label: 'Inbox', adminOnly: true }
+        ];
+
+        const legacySectionIds = {
+            educationProfile: {
+                Education: 'education',
+                Skills: 'skills',
+                Certifications: 'certifications'
+            },
+            personalDetails: {
+                Address: 'personal-details',
+                Email: 'personal-details',
+                Phone: 'personal-details',
+                Contact: 'contact',
+                Inbox: 'inbox'
+            },
+            projects: {
+                Featured: 'projects-featured',
+                Experience: 'projects-experience',
+                'Project Experience': 'projects-experience',
+                'On Hold': 'projects-hold'
+            }
+        };
+
+        function renderSidebar() {
+            const sideNav = document.getElementById('sideNav');
+            sideNav.innerHTML = `<p class="sidebar-label">ON THIS PAGE</p>${sectionLinks
+                .filter(link => !link.adminOnly || isAdmin)
+                .map(link => `<a href="#${link.id}" data-section-id="${link.id}">${link.label}</a>`)
+                .join('')}`;
+            updateActiveSection();
+        }
+
+        function updateActiveSection(sectionId) {
+            const availableSections = sectionLinks
+                .filter(link => !link.adminOnly || isAdmin)
+                .map(link => document.getElementById(link.id))
+                .filter(Boolean);
+            const activeId = sectionId || availableSections
+                .filter(section => section.getBoundingClientRect().bottom > 0 &&
+                    section.getBoundingClientRect().top <= window.innerHeight * 0.42)
+                .sort((first, second) => second.getBoundingClientRect().top - first.getBoundingClientRect().top)[0]?.id ||
+                availableSections[0]?.id;
+            document.querySelectorAll('#sideNav a').forEach(link => {
+                const isActive = link.dataset.sectionId === activeId;
+                link.classList.toggle('active', isActive);
+                link.setAttribute('aria-current', isActive ? 'location' : 'false');
+            });
+        }
+
+        function observeSections() {
+            if (sectionObserver) sectionObserver.disconnect();
+            sectionObserver = new IntersectionObserver(entries => {
+                if (!entries.some(entry => entry.isIntersecting)) return;
+                updateActiveSection();
+            }, {
+                rootMargin: '-120px 0px -120px 0px',
+                threshold: [0, 0.25, 0.5, 0.75, 1]
+            });
+            document.querySelectorAll('#contentView > .content-section').forEach(section => {
+                sectionObserver.observe(section);
+            });
+            updateActiveSection();
+        }
+
+        function sectionIdFor(section, item) {
+            if (legacySectionIds[section] && legacySectionIds[section][item]) {
+                return legacySectionIds[section][item];
+            }
+            if (sectionLinks.some(link => link.id === section) ||
+                ['projects-featured', 'projects-experience', 'projects-hold'].includes(section)) {
+                return section;
+            }
+            return sectionLinks.some(link => link.id === item) ? item : '';
+        }
+
+        function openContent(item, section, updateUrl = true) {
+            const sectionId = sectionIdFor(section, item);
+            if (!sectionId || (sectionId === 'inbox' && !isAdmin)) return;
+            const target = document.getElementById(sectionId);
+            if (!target) return;
+            if (updateUrl && window.location.hash !== `#${sectionId}`) {
+                window.history.pushState(null, '', `#${sectionId}`);
+            }
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function openSection(section, requestedItem, updateUrl = true) {
-            const selectedItems = navData[section] && getSectionItems(section);
-            if (!selectedItems) return;
-            const item = selectedItems.includes(requestedItem) ? requestedItem : selectedItems[0];
-            currentSection = section;
-            currentItem = item;
-
-            document.querySelectorAll('.nav-horizontal button').forEach(button => {
-                const isActive = button.getAttribute('onclick') === `openSection('${section}')`;
-                button.classList.toggle('active', isActive);
-                button.setAttribute('aria-current', isActive ? 'page' : 'false');
-            });
-
-            const sideNav = document.getElementById('sideNav');
-            sideNav.hidden = section === 'projects';
-            sideNav.innerHTML = '<p class="sidebar-label">EXPLORE</p>';
-            selectedItems.forEach(sidebarItem => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.textContent = sidebarItem;
-                const isActive = sidebarItem === item;
-                button.classList.toggle('active', isActive);
-                button.setAttribute('aria-current', isActive ? 'page' : 'false');
-                button.onclick = () => openContent(sidebarItem, section);
-                sideNav.appendChild(button);
-            });
-            openContent(item, section, updateUrl);
+            openContent(requestedItem, section, updateUrl);
         }
-
-        let databaseModulePromise;
-        let currentRender = 0;
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -188,12 +242,19 @@
                 const href = safeExternalHref(link.url);
                 if (!href || !link.label || seenUrls.has(href)) return '';
                 seenUrls.add(href);
-                return `<a class="project-link-pill" href="${href}" target="_blank" rel="noopener noreferrer">
-                    <span>${escapeHtml(link.label)}</span>
-                    <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-                        <path d="M6 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V10M8 2h6v6M14 2 7 9" />
-                    </svg>
-                </a>`;
+                return `<span class="project-link-item">
+                    <a class="project-link-pill" href="${href}" target="_blank" rel="noopener noreferrer">
+                        <span>${escapeHtml(link.label)}</span>
+                        <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                            <path d="M6 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V10M8 2h6v6M14 2 7 9" />
+                        </svg>
+                    </a>
+                    <button type="button" class="copy-icon-button" data-copy-value="${href}" data-copy-kind="link" aria-label="Copy ${escapeHtml(link.label)} URL" title="Copy link">
+                        <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                            <path d="M5.5 4.5V3A1.5 1.5 0 0 1 7 1.5h5A1.5 1.5 0 0 1 13.5 3v7A1.5 1.5 0 0 1 12 11.5h-1.5M4 4.5h5A1.5 1.5 0 0 1 10.5 6v7A1.5 1.5 0 0 1 9 14.5H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
+                        </svg>
+                    </button>
+                </span>`;
             }).join('');
         }
 
@@ -215,8 +276,10 @@
                 .slice()
                 .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0));
             const cards = categoryProjects.length
-                ? categoryProjects.map(project => {
+                ? categoryProjects.map((project, index) => {
                     const stack = projectStack(project);
+                    const notesId = `project-notes-${category}-${index}`;
+                    const architectureNotes = String(project.architectureNotes || '').trim();
                     return `<article class="project-card ${category === 'featured' ? 'featured-project-card' : ''} ${category === 'hold' ? 'on-hold-project-card' : 'experience-project-row'}">
                         <div class="project-card-heading">
                             <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
@@ -228,15 +291,23 @@
                         ${stack.length ? `<div class="project-tags" aria-label="Technology stack">${stack.map(tag => `<span class="project-tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
                         ${renderDeploymentBadge(project)}
                         <div class="project-links">${projectLinks(project)}</div>
+                        ${architectureNotes ? `<div class="project-notes">
+                            <button type="button" class="project-notes-toggle" data-action="toggle-project-notes" aria-expanded="false" aria-controls="${notesId}">View Architecture &amp; Notes ▾</button>
+                            <div class="project-notes-panel" id="${notesId}" aria-hidden="true">
+                                <div class="project-notes-content">${escapeHtml(architectureNotes)}</div>
+                            </div>
+                        </div>` : ''}
                     </article>`;
                 }).join('')
                 : `<p class="empty-state">No ${category === 'hold' ? 'on-hold' : category} projects yet.</p>`;
             return `${projectAddButton(category)}${cards}`;
         }
 
-        function projectTabsMarkup(activeItem) {
-            return `<nav class="project-tabs" role="tablist" aria-label="Project categories">
-                ${Object.entries(projectItems).map(([category, item]) => `<button type="button" role="tab" data-project-tab="${category}" aria-selected="${item === activeItem}">${escapeHtml(item)}</button>`).join('')}
+        function projectTabsMarkup() {
+            return `<nav class="project-tabs" aria-label="Project categories">
+                <a href="#projects-featured">Featured</a>
+                <a href="#projects-experience">Experience</a>
+                <a href="#projects-hold">On Hold</a>
             </nav>`;
         }
 
@@ -244,6 +315,78 @@
             if (!element) return;
             element.classList.add('skeleton-fade-out');
             window.setTimeout(() => element.remove(), 260);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            container.appendChild(toast);
+            window.requestAnimationFrame(() => toast.classList.add('is-visible'));
+            window.setTimeout(() => {
+                toast.classList.remove('is-visible');
+                window.setTimeout(() => toast.remove(), 220);
+            }, 2500);
+        }
+
+        async function copyToClipboard(value, kind) {
+            try {
+                if (navigator.clipboard?.writeText && window.isSecureContext) {
+                    await navigator.clipboard.writeText(value);
+                } else {
+                    const input = document.createElement('textarea');
+                    input.value = value;
+                    input.setAttribute('readonly', '');
+                    input.style.position = 'fixed';
+                    input.style.opacity = '0';
+                    document.body.appendChild(input);
+                    input.select();
+                    const copied = document.execCommand('copy');
+                    input.remove();
+                    if (!copied) throw new Error('Clipboard copy was not available.');
+                }
+                showToast(kind === 'email' ? 'Copied email to clipboard' : 'Link copied');
+            } catch (error) {
+                console.warn('Could not copy to clipboard.', error);
+                showToast('Could not copy to clipboard');
+            }
+        }
+
+        function relativeTime(dateValue) {
+            const timestamp = Date.parse(dateValue);
+            if (!Number.isFinite(timestamp)) return '';
+            const elapsedSeconds = Math.max(0, (Date.now() - timestamp) / 1000);
+            const units = [
+                ['year', 31536000],
+                ['month', 2592000],
+                ['week', 604800],
+                ['day', 86400],
+                ['hour', 3600],
+                ['minute', 60],
+                ['second', 1]
+            ];
+            const [unit, seconds] = units.find(([, duration]) => elapsedSeconds >= duration) || units[units.length - 1];
+            const amount = Math.max(1, Math.round(elapsedSeconds / seconds));
+            return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-amount, unit);
+        }
+
+        async function loadGitHubActivity() {
+            const pill = document.getElementById('githubActivity');
+            try {
+                const database = await getDatabaseModule();
+                const activity = await database.fetchGitHubActivity();
+                if (!activity) return;
+                const relative = relativeTime(activity.createdAt);
+                if (!relative) return;
+                const elapsedDays = Math.max(0, (Date.now() - Date.parse(activity.createdAt)) / 86400000);
+                pill.textContent = elapsedDays <= 7
+                    ? `● Active on GitHub this week · last push ${relative}`
+                    : `● Last pushed code ${relative}`;
+                pill.hidden = false;
+            } catch {
+                pill.hidden = true;
+            }
         }
 
         function renderProfileHeader() {
@@ -373,7 +516,13 @@
                     ${isAdmin ? '<button type="button" class="admin-action" data-action="edit-personal-details">Edit Contact Details</button>' : ''}
                 </div>
                 <ul>
-                    ${email ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>` : ''}
+                    ${email ? `<li class="email-contact"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>
+                        <button type="button" class="copy-icon-button" data-copy-value="${escapeHtml(email)}" data-copy-kind="email" aria-label="Copy email address" title="Copy email">
+                            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                                <path d="M5.5 4.5V3A1.5 1.5 0 0 1 7 1.5h5A1.5 1.5 0 0 1 13.5 3v7A1.5 1.5 0 0 1 12 11.5h-1.5M4 4.5h5A1.5 1.5 0 0 1 10.5 6v7A1.5 1.5 0 0 1 9 14.5H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
+                            </svg>
+                        </button>
+                    </li>` : ''}
                     ${profile.linkedinUrl ? `<li>${safeExternalLink(profile.linkedinUrl, 'LinkedIn')}</li>` : ''}
                     ${profile.githubUrl ? `<li>${safeExternalLink(profile.githubUrl, 'GitHub')}</li>` : ''}
                     ${profile.liveRenderUrl ? `<li>${safeExternalLink(profile.liveRenderUrl, 'Live Render Portfolio')}</li>` : ''}
@@ -399,57 +548,12 @@
                 <button type="button" class="text-link-button" data-action="phone-request">Or send via Contact Form</button>`;
         }
 
-        function contentSkeletonMarkup() {
-            return `<div class="section-loading-skeleton loading-skeleton" aria-hidden="true">
-                <span class="skeleton-line skeleton-section-title"></span>
-                <div class="skeleton-card">
-                    <span class="skeleton-line skeleton-card-title"></span>
-                    <span class="skeleton-line skeleton-copy"></span>
-                    <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
-                </div>
-                <div class="skeleton-card">
-                    <span class="skeleton-line skeleton-card-title"></span>
-                    <span class="skeleton-line skeleton-copy"></span>
-                </div>
-            </div>`;
-        }
-
-        function getContentMarkup(item) {
-            if (!contentLoaded) return contentSkeletonMarkup();
-            if (projectItems && Object.values(projectItems).includes(item)) {
-                const category = Object.keys(projectItems).find(key => projectItems[key] === item);
-                const panelClass = `project-list project-panel project-panel-${category} ${category === 'experience' ? 'experience-project-list' : ''}`;
-                const intro = category === 'experience'
-                    ? '<p class="project-experience-intro">Academic, systems, and open-source work in chronological order.</p>'
-                    : '';
-                return `${projectTabsMarkup(item)}${intro}<div class="${panelClass}">${renderProjects(projects, category)}</div>`;
-            }
-            if (item === 'Education') return renderEducationContent();
-            if (item === 'Skills') return renderSkillsContent();
-            if (item === 'Address') return renderPersonalDetailsContent();
-            if (item === 'Email') return renderEmailContent();
-            if (item === 'Phone') return renderPhoneContent();
-            if (item === 'Contact') return renderContactContent();
-            if (item === 'Certifications') return renderCertifications(certifications);
-            if (item === 'Inbox') return '<div id="messagesList"><p class="empty-state">Loading messages…</p></div>';
-            return '<p class="empty-state">No content is available.</p>';
-        }
-
-        function openContactRequest() {
-            openSection('personalDetails', 'Contact');
-            const message = document.getElementById('contactMessage');
-            if (message) {
-                message.value = siteContent?.personalDetails?.contactRequestMessage || '';
-                message.focus();
-            }
-        }
-
         function renderCertifications(certifications) {
             const list = certifications.length === 0
                 ? `<p class="empty-state">${isAdmin ? 'No certifications added yet.' : 'No certifications have been published.'}</p>`
                 : certifications.map(certification => {
                 const credentialLink = safeExternalLink(certification.credentialUrl, 'View credential');
-                return `<section>
+                return `<article class="certificate-card">
                     <div class="admin-card-heading">
                             <h3>${escapeHtml(certification.title || 'Certification')}</h3>
                             ${isAdmin ? `<div class="admin-card-actions">
@@ -462,9 +566,9 @@
                             <li><strong>Year:</strong> ${escapeHtml(certification.year || certification.date)}</li>
                         ${credentialLink ? `<li><strong>Credential:</strong> ${credentialLink}</li>` : ''}
                     </ul>
-                </section>`;
-                }).join('<hr>');
-            return `${isAdmin ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-certification">+ Add Certification</button></div>' : ''}${list}`;
+                </article>`;
+                }).join('');
+            return `${isAdmin ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-certification">+ Add Certification</button></div>' : ''}<div class="certificate-list">${list}</div>`;
         }
 
         function renderMessages(messages) {
@@ -505,59 +609,86 @@
             return section;
         }
 
-        async function openContent(item, section, updateUrl = true) {
-            const content = getContentMarkup(item);
-            if (content === undefined) return;
-            if (item === 'Inbox' && !isAdmin) return;
+        function renderProjectCategory(category, label) {
+            const id = `projects-${category}`;
+            const panelClass = `project-list project-panel project-panel-${category} ${category === 'experience' ? 'experience-project-list' : ''}`;
+            const intro = category === 'experience'
+                ? '<p class="project-experience-intro">Academic, systems, and open-source work in chronological order.</p>'
+                : '';
+            return `<section id="${id}" class="project-category-section">
+                <h3>${label}</h3>
+                ${intro}
+                <div class="${panelClass}">${renderProjects(projects, category)}</div>
+            </section>`;
+        }
 
-            const activeSection = section || Object.keys(navData).find(key => navData[key].includes(item));
-            if (!activeSection) return;
-            currentSection = activeSection;
-            currentItem = item;
+        function renderInboxSection() {
+            return isAdmin
+                ? `<section id="inbox" class="content-section">
+                    <h2>Inbox</h2>
+                    <div id="messagesList"><p class="empty-state">Loading messages…</p></div>
+                </section>`
+                : '';
+        }
 
-            document.querySelectorAll('#sideNav button').forEach(button => {
-                const isActive = button.textContent === item;
-                button.classList.toggle('active', isActive);
-                button.setAttribute('aria-current', isActive ? 'page' : 'false');
-            });
-
-            document.querySelectorAll('.nav-horizontal button').forEach(button => {
-                const isActive = button.getAttribute('onclick') === `openSection('${activeSection}')`;
-                button.classList.toggle('active', isActive);
-                button.setAttribute('aria-current', isActive ? 'page' : 'false');
-            });
-
-            if (updateUrl) {
-                const nextHash = `#${activeSection}/${encodeURIComponent(item)}`;
-                if (window.location.hash !== nextHash) {
-                    window.history.pushState(null, '', nextHash);
-                }
-            }
-
-            const contentView = document.getElementById('contentView');
-            const heading = item === 'Featured'
-                ? 'Featured Projects'
-                : item === 'Experience'
-                    ? 'Project Experience'
-                    : item;
-            contentView.innerHTML = `<h2>${escapeHtml(heading)}</h2>${content}`;
-            contentView.classList.remove('fade-in');
-            void contentView.offsetWidth;
-            contentView.classList.add('fade-in');
-
+        async function loadInboxMessages() {
+            if (!isAdmin) return;
             const renderId = ++currentRender;
-            if (item === 'Inbox') {
-                try {
-                    const database = await getDatabaseModule();
-                    const records = await database.fetchMessages();
-                    if (renderId !== currentRender || !records) return;
-                    contentView.querySelector('#messagesList').innerHTML = renderMessages(records);
-                } catch (error) {
-                    console.error('Could not load inbox messages.', error);
-                    const status = document.getElementById('adminStatus');
-                    status.textContent = `Could not load inbox messages: ${error.message || 'Please try again.'}`;
-                }
+            try {
+                const database = await getDatabaseModule();
+                const records = await database.fetchMessages();
+                const messagesList = document.getElementById('messagesList');
+                if (renderId !== currentRender || !isAdmin || !messagesList) return;
+                messagesList.innerHTML = renderMessages(records);
+            } catch (error) {
+                console.error('Could not load inbox messages.', error);
+                const messagesList = document.getElementById('messagesList');
+                if (messagesList) messagesList.innerHTML = '<p class="empty-state">Inbox messages could not be loaded.</p>';
+                document.getElementById('adminStatus').textContent =
+                    `Could not load inbox messages: ${error.message || 'Please try again.'}`;
             }
+        }
+
+        function renderAllContent() {
+            if (!contentLoaded) return;
+            const previousScroll = window.scrollY;
+            const contentView = document.getElementById('contentView');
+            contentView.innerHTML = `
+                <section id="education" class="content-section">
+                    <h2>Education</h2>
+                    ${renderEducationContent()}
+                </section>
+                <section id="skills" class="content-section">
+                    <h2>Skills</h2>
+                    ${renderSkillsContent()}
+                </section>
+                <section id="certifications" class="content-section">
+                    <h2>Certifications</h2>
+                    ${renderCertifications(certifications)}
+                </section>
+                <section id="projects" class="content-section">
+                    <h2>Projects</h2>
+                    ${projectTabsMarkup()}
+                    ${renderProjectCategory('featured', 'Featured Projects')}
+                    ${renderProjectCategory('experience', 'Project Experience')}
+                    ${renderProjectCategory('hold', 'On Hold')}
+                </section>
+                <section id="personal-details" class="content-section">
+                    <h2>Personal Details</h2>
+                    ${renderPersonalDetailsContent()}
+                    <div class="personal-contact-block">${renderEmailContent()}</div>
+                    <div class="personal-contact-block">${renderPhoneContent()}</div>
+                </section>
+                <section id="contact" class="content-section">
+                    <h2>Contact</h2>
+                    ${renderContactContent()}
+                </section>
+                ${renderInboxSection()}`;
+            contentView.hidden = false;
+            renderSidebar();
+            observeSections();
+            window.scrollTo(0, previousScroll);
+            if (isAdmin) loadInboxMessages();
         }
 
         function openSiteContentEditor(sectionKey, operation, title, fields, record = {}, indexes = {}) {
@@ -592,7 +723,7 @@
             await database.saveSiteSection(sectionKey, data);
             siteContent = { ...(siteContent || {}), [sectionKey]: data };
             renderProfileHeader();
-            await openContent(currentItem, currentSection, false);
+            renderAllContent();
             document.getElementById('adminStatus').textContent = 'Changes saved.';
         }
 
@@ -762,6 +893,7 @@
                     ['category', 'Category', 'select', true],
                     ['problem', 'Problem', 'textarea', true],
                     ['techStack', 'Tech Stack', 'textarea', true],
+                    ['architectureNotes', 'Architecture & Notes', 'textarea', false],
                     ['holdReason', 'Reason for Hold', 'textarea', false],
                     ['order', 'Display Order', 'number', true]
                 ]
@@ -853,7 +985,7 @@
                     certifications = await database.getCertifications();
                 }
                 form.closest('dialog').close();
-                await openContent(currentItem, currentSection, false);
+                renderAllContent();
                 document.getElementById('adminStatus').textContent = 'Changes saved.';
             } catch (error) {
                 console.error('Could not save admin record.', error);
@@ -863,14 +995,24 @@
         }
 
         document.addEventListener('click', async event => {
-            const projectTab = event.target.closest('[data-project-tab]');
-            if (projectTab) {
-                openSection('projects', projectItems[projectTab.dataset.projectTab]);
+            const copyButton = event.target.closest('[data-copy-value]');
+            if (copyButton) {
+                await copyToClipboard(copyButton.dataset.copyValue, copyButton.dataset.copyKind);
                 return;
             }
             const button = event.target.closest('[data-action]');
             if (!button) return;
             const action = button.dataset.action;
+            if (action === 'toggle-project-notes') {
+                const expanded = button.getAttribute('aria-expanded') === 'true';
+                const panel = document.getElementById(button.getAttribute('aria-controls'));
+                button.setAttribute('aria-expanded', String(!expanded));
+                button.textContent = expanded ? 'View Architecture & Notes ▾' : 'Hide Architecture & Notes ▴';
+                panel.setAttribute('aria-hidden', String(expanded));
+                panel.style.maxHeight = expanded ? '0px' : `${panel.scrollHeight}px`;
+                panel.classList.toggle('is-open', !expanded);
+                return;
+            }
             if (action === 'phone-request') {
                 openSection('personalDetails', 'Contact');
                 const message = document.getElementById('contactMessage');
@@ -1005,7 +1147,7 @@
                     certifications = await database.getCertifications();
                 }
                 if (action === 'delete-message') await database.removeMessage(button.dataset.id);
-                await openContent(currentItem, currentSection, false);
+                renderAllContent();
                 document.getElementById('adminStatus').textContent = 'Item deleted.';
             } catch (error) {
                 console.error('Could not delete admin item.', error);
@@ -1037,7 +1179,8 @@
             document.getElementById('contentView').hidden = false;
             fadeOutSkeleton(document.getElementById('contentSkeleton'));
             renderProfileHeader();
-            await openContent(currentItem, currentSection, false);
+            renderAllContent();
+            openFromHash();
         }
 
         document.getElementById('seedSyncButton').addEventListener('click', async event => {
@@ -1050,12 +1193,13 @@
                 const result = await database.seedDataToCloud();
                 const sectionCount = result.seededSections.length;
                 const projectCount = result.seededProjects.length;
+                const noteCount = result.updatedProjectNotes.length;
                 const data = await database.fetchPortfolioData();
                 await applyPortfolioData(data);
                 status.textContent = data.loadError
                     ? `Data was written, but cloud content could not be reloaded: ${data.loadError}`
-                    : sectionCount || projectCount
-                        ? `Synced ${sectionCount} section${sectionCount === 1 ? '' : 's'} and ${projectCount} project${projectCount === 1 ? '' : 's'}.`
+                    : sectionCount || projectCount || noteCount
+                        ? `Synced ${sectionCount} section${sectionCount === 1 ? '' : 's'}, ${projectCount} project${projectCount === 1 ? '' : 's'}, and architecture notes for ${noteCount} project${noteCount === 1 ? '' : 's'}.`
                         : 'Cloud data already exists; nothing was overwritten.';
             } catch (error) {
                 console.error('Could not seed data to Firestore.', error);
@@ -1093,17 +1237,11 @@
                 button.textContent = admin ? `Admin: ${adminName} (Sign Out)` : 'Admin';
                 button.setAttribute('aria-label', admin ? `Admin: ${adminName} (Sign Out)` : 'Admin sign in');
                 if (!contentLoaded) return;
-                renderProfileHeader();
-                if (currentSection === 'personalDetails') {
-                    openSection(currentSection, !admin && currentItem === 'Inbox' ? 'Contact' : currentItem, false);
-                } else if (Object.values(projectItems).includes(currentItem) ||
-                    ['Education', 'Skills', 'Certifications', 'Inbox'].includes(currentItem)) {
-                    if (!admin && currentItem === 'Inbox') {
-                        openSection('personalDetails', 'Contact', false);
-                    } else {
-                        openContent(currentItem, currentSection, false);
-                    }
+                if (!admin && window.location.hash === '#inbox') {
+                    window.history.replaceState(null, '', '#contact');
                 }
+                renderProfileHeader();
+                renderAllContent();
             });
 
             try {
@@ -1120,24 +1258,37 @@
             }
         }
 
-        function openFromHash(updateUrl = false) {
+        function openFromHash() {
             const hash = window.location.hash.slice(1);
+            if (!hash) return;
             const separator = hash.indexOf('/');
-            const section = separator < 0 ? '' : hash.slice(0, separator);
+            const legacySection = separator < 0 ? '' : hash.slice(0, separator);
             const encodedItem = separator < 0 ? '' : hash.slice(separator + 1);
-            const item = new URLSearchParams(`item=${encodedItem}`).get('item');
-
-            if (navData[section] && getSectionItems(section).includes(item)) {
-                openSection(section, item, updateUrl);
-                return;
-            }
-
-            openSection('educationProfile', undefined, updateUrl);
+            const legacyItem = new URLSearchParams(`item=${encodedItem}`).get('item');
+            const sectionId = separator >= 0
+                ? sectionIdFor(legacySection, legacyItem)
+                : hash;
+            if (!sectionId || (sectionId === 'inbox' && !isAdmin)) return;
+            if (contentLoaded) openContent(sectionId, '', true);
         }
 
         window.addEventListener('load', () => openFromHash());
         window.addEventListener('popstate', () => openFromHash());
         window.addEventListener('hashchange', () => openFromHash());
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.project-notes-panel.is-open').forEach(panel => {
+                panel.style.maxHeight = `${panel.scrollHeight}px`;
+            });
+        });
+        let activeSectionFrame = 0;
+        window.addEventListener('scroll', () => {
+            if (activeSectionFrame) return;
+            activeSectionFrame = window.requestAnimationFrame(() => {
+                activeSectionFrame = 0;
+                updateActiveSection();
+            });
+        }, { passive: true });
+        loadGitHubActivity();
         initializeAdminControls();
     </script>
 </body>
