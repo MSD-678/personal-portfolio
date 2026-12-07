@@ -2,12 +2,22 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
     addDoc,
     collection,
+    deleteDoc,
+    doc,
     getDocs,
     getFirestore,
     orderBy,
     query,
-    serverTimestamp
+    serverTimestamp,
+    updateDoc
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {
+    getAuth,
+    GoogleAuthProvider,
+    onAuthStateChanged,
+    signInWithPopup,
+    signOut
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 const firebaseConfig = {
     apiKey: 'AIzaSyCDTE9dPrsb5X05ZKT-uiVJ107Ucz9WpAo',
@@ -21,8 +31,32 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const firestore = getFirestore(app);
+const auth = getAuth(app);
+const adminEmail = 'chmokshitha7@gmail.com';
 
 export const isFirebaseConfigured = () => true;
+
+export async function loginAdmin() {
+    const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+    if (credential.user.email !== adminEmail) {
+        await signOut(auth);
+        throw new Error('Unauthorized account');
+    }
+}
+
+export async function logoutAdmin() {
+    await signOut(auth);
+}
+
+export function onAdminStateChanged(callback) {
+    return onAuthStateChanged(auth, user => callback(user?.email === adminEmail));
+}
+
+function requireAdmin() {
+    if (auth.currentUser?.email !== adminEmail) {
+        throw new Error('Unauthorized account');
+    }
+}
 
 export async function getProjects() {
     const projectsQuery = query(
@@ -36,6 +70,51 @@ export async function getProjects() {
 export async function getCertifications() {
     const snapshot = await getDocs(collection(firestore, 'certifications'));
     return snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+}
+
+export async function saveProject(id, data) {
+    requireAdmin();
+    if (id) {
+        await updateDoc(doc(firestore, 'projects', id), data);
+        return id;
+    }
+    const reference = await addDoc(collection(firestore, 'projects'), data);
+    return reference.id;
+}
+
+export async function removeProject(id) {
+    requireAdmin();
+    await deleteDoc(doc(firestore, 'projects', id));
+}
+
+export async function saveCertification(id, data) {
+    requireAdmin();
+    if (id) {
+        await updateDoc(doc(firestore, 'certifications', id), data);
+        return id;
+    }
+    const reference = await addDoc(collection(firestore, 'certifications'), data);
+    return reference.id;
+}
+
+export async function removeCertification(id) {
+    requireAdmin();
+    await deleteDoc(doc(firestore, 'certifications', id));
+}
+
+export async function fetchMessages() {
+    requireAdmin();
+    const messagesQuery = query(
+        collection(firestore, 'messages'),
+        orderBy('createdAt', 'desc')
+    );
+    const snapshot = await getDocs(messagesQuery);
+    return snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+}
+
+export async function removeMessage(id) {
+    requireAdmin();
+    await deleteDoc(doc(firestore, 'messages', id));
 }
 
 export async function saveMessage({ name, emailOrLinkedIn, message }) {

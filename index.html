@@ -35,12 +35,16 @@
         <main id="mainContent" aria-live="polite"></main>
     </div>
     <footer>
-        &copy; 2026 Mokshitha Ch
+        <span>&copy; 2026 Mokshitha Ch</span>
+        <div class="admin-control">
+            <button type="button" id="adminToggle" class="admin-toggle">Admin</button>
+            <span id="adminStatus" role="status" aria-live="polite"></span>
+        </div>
     </footer>
     <script>
         const navData = {
             educationProfile: ['Education', 'Skills', 'Certifications'],
-            personalDetails: ['Address', 'Email', 'Phone', 'Contact'],
+            personalDetails: ['Address', 'Email', 'Phone', 'Contact', 'Inbox'],
             projects: ['Featured Projects', 'Project Experience']
         };
         const contentData = {
@@ -147,6 +151,7 @@
                     </button>
                     <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
                 </form>`,
+            Inbox: '<div id="messagesList"></div>',
             'Featured Projects': `
                 <section>
                     <h3>Smart Automated Self-Billing Shopping Cart</h3>
@@ -217,10 +222,20 @@
                 </section>`
         };
 
+        let isAdmin = false;
+        let currentSection = 'educationProfile';
+        let currentItem = 'Education';
+
+        function getSectionItems(section) {
+            return navData[section].filter(item => item !== 'Inbox' || isAdmin);
+        }
+
         function openSection(section, requestedItem, updateUrl = true) {
-            const selectedItems = navData[section];
+            const selectedItems = navData[section] && getSectionItems(section);
             if (!selectedItems) return;
             const item = selectedItems.includes(requestedItem) ? requestedItem : selectedItems[0];
+            currentSection = section;
+            currentItem = item;
 
             document.querySelectorAll('.nav-horizontal button').forEach(button => {
                 const isActive = button.getAttribute('onclick') === `openSection('${section}')`;
@@ -267,42 +282,77 @@
         }
 
         function renderProjects(projects) {
+            const addButton = isAdmin
+                ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-project">+ Add Project</button></div>'
+                : '';
             if (projects.length === 0) {
-                return '<p class="empty-state">No projects added yet.</p>';
+                return `${addButton}<p class="empty-state">No projects added yet.</p>`;
             }
 
-            return projects
+            const sortedProjects = projects
                 .slice()
-                .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0))
-                .map(project => {
+                .sort((first, second) => (Number(first.order) || 0) - (Number(second.order) || 0));
+            return `${addButton}
+                ${sortedProjects.map(project => {
                     const githubLink = safeExternalLink(project.githubUrl, 'GitHub');
                     const demoLink = safeExternalLink(project.demoUrl, 'Live Demo');
                     const links = [githubLink, demoLink].filter(Boolean).join(' · ') || 'Links coming soon.';
                     return `<section>
-                        <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
+                            <div class="admin-card-heading">
+                                <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
+                                ${isAdmin ? `<div class="admin-card-actions">
+                                    <button type="button" class="admin-action" data-action="edit-project" data-id="${escapeHtml(project.id)}">Edit</button>
+                                    <button type="button" class="admin-action danger" data-action="delete-project" data-id="${escapeHtml(project.id)}">Delete</button>
+                                </div>` : ''}
+                            </div>
                         <ul>
                             <li><strong>Problem / Goal:</strong> ${escapeHtml(project.problem)}</li>
                             <li><strong>Tech Stack:</strong> ${escapeHtml(project.stack)}</li>
                             <li><strong>Links:</strong> ${links}</li>
                         </ul>
                     </section>`;
-                }).join('<hr>');
+                }).join('<hr>')}`;
         }
 
         function renderCertifications(certifications) {
-            if (certifications.length === 0) {
-                return '<p class="empty-state">No certifications added yet.</p>';
-            }
-
-            return certifications.map(certification => {
+            const list = certifications.length === 0
+                ? '<p class="empty-state">No certifications added yet.</p>'
+                : certifications.map(certification => {
                 const credentialLink = safeExternalLink(certification.credentialUrl, 'View credential');
                 return `<section>
-                    <h3>${escapeHtml(certification.title || 'Certification')}</h3>
+                    <div class="admin-card-heading">
+                            <h3>${escapeHtml(certification.title || 'Certification')}</h3>
+                            ${isAdmin ? `<div class="admin-card-actions">
+                                <button type="button" class="admin-action" data-action="edit-certification" data-id="${escapeHtml(certification.id)}">Edit</button>
+                                <button type="button" class="admin-action danger" data-action="delete-certification" data-id="${escapeHtml(certification.id)}">Delete</button>
+                            </div>` : ''}
+                    </div>
                     <ul>
                         <li><strong>Issuer:</strong> ${escapeHtml(certification.issuer)}</li>
-                        <li><strong>Date:</strong> ${escapeHtml(certification.date)}</li>
+                            <li><strong>Year:</strong> ${escapeHtml(certification.year || certification.date)}</li>
                         ${credentialLink ? `<li><strong>Credential:</strong> ${credentialLink}</li>` : ''}
                     </ul>
+                </section>`;
+                }).join('<hr>');
+            return `${isAdmin ? '<div class="admin-list-heading"><button type="button" class="admin-action" data-action="add-certification">+ Add Certification</button></div>' : ''}${list}`;
+        }
+
+        function renderMessages(messages) {
+            if (messages.length === 0) {
+                return '<p class="empty-state">Your inbox is empty.</p>';
+            }
+            return messages.map(message => {
+                const createdAt = message.createdAt?.toDate
+                    ? message.createdAt.toDate().toLocaleString()
+                    : '';
+                return `<section class="inbox-message">
+                    <div class="admin-card-heading">
+                            <h3>${escapeHtml(message.name || 'Anonymous')}</h3>
+                            <button type="button" class="admin-action danger" data-action="delete-message" data-id="${escapeHtml(message.id)}">Delete</button>
+                    </div>
+                    <p><strong>Contact:</strong> ${escapeHtml(message.emailOrLinkedIn)}</p>
+                    ${createdAt ? `<p class="message-date">${escapeHtml(createdAt)}</p>` : ''}
+                    <p class="message-body">${escapeHtml(message.message)}</p>
                 </section>`;
             }).join('<hr>');
         }
@@ -317,9 +367,12 @@
         async function openContent(item, section, updateUrl = true) {
             const content = contentData[item];
             if (content === undefined) return;
+            if (item === 'Inbox' && !isAdmin) return;
 
             const activeSection = section || Object.keys(navData).find(key => navData[key].includes(item));
             if (!activeSection) return;
+            currentSection = activeSection;
+            currentItem = item;
 
             document.querySelectorAll('#sideNav button').forEach(button => {
                 const isActive = button.textContent === item;
@@ -347,28 +400,41 @@
             mainContent.classList.add('fade-in');
 
             const renderId = ++currentRender;
-            if (item === 'Featured Projects' || item === 'Certifications') {
+            if (item === 'Featured Projects' || item === 'Certifications' || item === 'Inbox') {
                 try {
                     const database = await getDatabaseModule();
                     if (!database.isFirebaseConfigured()) return;
 
                     const records = item === 'Featured Projects'
                         ? await database.getProjects()
-                        : await database.getCertifications();
+                        : item === 'Certifications'
+                            ? await database.getCertifications()
+                            : await database.fetchMessages();
                     if (renderId !== currentRender || !records) return;
 
                     const contentContainer = document.createElement('div');
                     contentContainer.innerHTML = item === 'Featured Projects'
                         ? renderProjects(records)
-                        : renderCertifications(records);
+                        : item === 'Certifications'
+                            ? renderCertifications(records)
+                            : renderMessages(records);
                     mainContent.replaceChildren(mainContent.querySelector('h2'), contentContainer);
                 } catch (error) {
-                    console.warn(`Could not load ${item.toLowerCase()} from Firestore; showing built-in content.`, error);
+                    console.error(`Could not load ${item.toLowerCase()} from Firestore.`, error);
+                    const status = document.getElementById('adminStatus');
+                    if (item === 'Inbox' || isAdmin) {
+                        status.textContent = `Could not load ${item.toLowerCase()}.`;
+                    }
                 }
             }
         }
 
-        document.getElementById('mainContent').addEventListener('submit', async event => {
+        document.addEventListener('submit', async event => {
+            if (event.target.matches('.admin-editor-form')) {
+                event.preventDefault();
+                await saveAdminRecord(event.target);
+                return;
+            }
             if (event.target.id !== 'contactForm') return;
             event.preventDefault();
 
@@ -406,6 +472,160 @@
             }
         });
 
+        function openAdminEditor(type, record = {}) {
+            const isProject = type === 'project';
+            const fields = isProject
+                ? [
+                    ['title', 'Title', 'text', true],
+                    ['problem', 'Problem', 'textarea', true],
+                    ['stack', 'Tech Stack', 'text', true],
+                    ['githubUrl', 'GitHub URL', 'url', false],
+                    ['order', 'Display Order', 'number', true]
+                ]
+                : [
+                    ['title', 'Title', 'text', true],
+                    ['issuer', 'Issuer', 'text', true],
+                    ['year', 'Year', 'text', true],
+                    ['credentialUrl', 'Credential URL', 'url', false]
+                ];
+            const dialog = document.createElement('dialog');
+            dialog.className = 'admin-dialog';
+            dialog.setAttribute('aria-labelledby', 'adminEditorTitle');
+            dialog.innerHTML = `<form class="admin-editor-form" data-type="${type}" data-id="${escapeHtml(record.id || '')}">
+                <div class="admin-card-heading">
+                    <h2 id="adminEditorTitle">${record.id ? 'Edit' : 'Add'} ${isProject ? 'Project' : 'Certification'}</h2>
+                    <button type="button" class="admin-action" data-action="close-editor" aria-label="Close">Close</button>
+                </div>
+                ${fields.map(([name, label, inputType, required]) => {
+                    const value = name === 'year' ? record.year || record.date || '' : record[name] ?? '';
+                    const control = inputType === 'textarea'
+                        ? `<textarea id="admin-${name}" name="${name}" rows="4" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea>`
+                        : `<input id="admin-${name}" name="${name}" type="${inputType}" value="${escapeHtml(value)}" ${required ? 'required' : ''}>`;
+                    return `<label for="admin-${name}">${label}</label>${control}`;
+                }).join('')}
+                <div class="admin-dialog-actions">
+                    <button type="button" class="admin-action" data-action="close-editor">Cancel</button>
+                    <button type="submit" class="admin-action primary">Save</button>
+                </div>
+                <p class="admin-form-status" role="status" aria-live="polite"></p>
+            </form>`;
+            document.body.appendChild(dialog);
+            dialog.addEventListener('close', () => dialog.remove(), { once: true });
+            dialog.showModal();
+        }
+
+        async function saveAdminRecord(form) {
+            const submitButton = form.querySelector('[type="submit"]');
+            const status = form.querySelector('.admin-form-status');
+            const formData = new FormData(form);
+            const type = form.dataset.type;
+            const id = form.dataset.id || undefined;
+            const data = Object.fromEntries(formData.entries());
+            if (type === 'project') data.order = Number(data.order);
+            submitButton.disabled = true;
+            status.textContent = '';
+            try {
+                const database = await getDatabaseModule();
+                if (type === 'project') {
+                    await database.saveProject(id, data);
+                } else {
+                    await database.saveCertification(id, data);
+                }
+                form.closest('dialog').close();
+                await openContent(currentItem, currentSection, false);
+                document.getElementById('adminStatus').textContent = 'Changes saved.';
+            } catch (error) {
+                console.error('Could not save admin record.', error);
+                status.textContent = error.message || 'Could not save changes.';
+                submitButton.disabled = false;
+            }
+        }
+
+        document.addEventListener('click', async event => {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const action = button.dataset.action;
+            if (action === 'add-project') {
+                openAdminEditor('project');
+                return;
+            }
+            if (action === 'add-certification') {
+                openAdminEditor('certification');
+                return;
+            }
+            if (action === 'edit-project' || action === 'edit-certification') {
+                try {
+                    const database = await getDatabaseModule();
+                    const records = action === 'edit-project'
+                        ? await database.getProjects()
+                        : await database.getCertifications();
+                    const record = records.find(item => item.id === button.dataset.id);
+                    if (record) openAdminEditor(action === 'edit-project' ? 'project' : 'certification', record);
+                } catch (error) {
+                    console.error('Could not load admin record for editing.', error);
+                    document.getElementById('adminStatus').textContent = error.message || 'Could not load item for editing.';
+                }
+                return;
+            }
+            if (action === 'close-editor') {
+                button.closest('dialog').close();
+                return;
+            }
+            if (!['delete-project', 'delete-certification', 'delete-message'].includes(action)) return;
+            if (!window.confirm('Delete this item? This cannot be undone.')) return;
+            button.disabled = true;
+            try {
+                const database = await getDatabaseModule();
+                if (action === 'delete-project') await database.removeProject(button.dataset.id);
+                if (action === 'delete-certification') await database.removeCertification(button.dataset.id);
+                if (action === 'delete-message') await database.removeMessage(button.dataset.id);
+                await openContent(currentItem, currentSection, false);
+                document.getElementById('adminStatus').textContent = 'Item deleted.';
+            } catch (error) {
+                console.error('Could not delete admin item.', error);
+                document.getElementById('adminStatus').textContent = error.message || 'Could not delete item.';
+                button.disabled = false;
+            }
+        });
+
+        document.getElementById('adminToggle').addEventListener('click', async () => {
+            const status = document.getElementById('adminStatus');
+            status.textContent = '';
+            try {
+                const database = await getDatabaseModule();
+                if (isAdmin) await database.logoutAdmin();
+                else await database.loginAdmin();
+            } catch (error) {
+                console.error('Admin sign-in failed.', error);
+                status.textContent = error.message === 'Unauthorized account'
+                    ? 'This Google account is not authorized.'
+                    : 'Could not sign in. Please try again.';
+            }
+        });
+
+        async function initializeAdminControls() {
+            try {
+                const database = await getDatabaseModule();
+                database.onAdminStateChanged(admin => {
+                    isAdmin = admin;
+                    const button = document.getElementById('adminToggle');
+                    button.textContent = admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin';
+                    button.setAttribute('aria-label', admin ? 'Admin: Mokshitha (Sign Out)' : 'Admin sign in');
+                    if (currentSection === 'personalDetails') {
+                        openSection(currentSection, !admin && currentItem === 'Inbox' ? 'Contact' : currentItem, false);
+                    } else if (['Featured Projects', 'Certifications', 'Inbox'].includes(currentItem)) {
+                        if (!admin && currentItem === 'Inbox') {
+                            openSection('personalDetails', 'Contact', false);
+                        } else {
+                            openContent(currentItem, currentSection, false);
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Could not initialize admin sign-in.', error);
+            }
+        }
+
         function openFromHash(updateUrl = false) {
             const hash = window.location.hash.slice(1);
             const separator = hash.indexOf('/');
@@ -413,7 +633,7 @@
             const encodedItem = separator < 0 ? '' : hash.slice(separator + 1);
             const item = new URLSearchParams(`item=${encodedItem}`).get('item');
 
-            if (navData[section] && navData[section].includes(item)) {
+            if (navData[section] && getSectionItems(section).includes(item)) {
                 openSection(section, item, updateUrl);
                 return;
             }
@@ -424,6 +644,7 @@
         window.addEventListener('load', () => openFromHash());
         window.addEventListener('popstate', () => openFromHash());
         window.addEventListener('hashchange', () => openFromHash());
+        initializeAdminControls();
     </script>
 </body>
 </html>
