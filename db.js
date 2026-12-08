@@ -115,7 +115,7 @@ const initialProjects = [
         techStack: 'HTML5, CSS3, JavaScript, Firebase Firestore, Firebase Auth, Render',
         links: [
             { label: 'GitHub Repo', url: 'https://github.com/MSD-678/personal-portfolio' },
-            { label: 'Live Render App', url: window.location.origin },
+            { label: 'Live Render App', url: 'https://personal-portfolio-j6os.onrender.com' },
             { label: 'GitHub Profile', url: 'https://github.com/MSD-678' }
         ],
         architectureNotes: 'Serverless BaaS architecture: Render serves static HTML/CSS/JS over HTTPS, Firebase Auth issues verified JWTs for chmokshitha7@gmail.com, and Cloud Firestore Security Rules enforce owner-only writes across siteContent, projects, certifications, and messages.',
@@ -159,7 +159,11 @@ const initialProjects = [
     }
 ];
 const offlineFallback = {
-    profile: { name: 'Portfolio', bio: 'Portfolio content is unavailable while offline.' },
+    profile: {
+        name: 'Portfolio',
+        bio: 'Portfolio content is unavailable while offline.',
+        liveRenderUrl: 'https://personal-portfolio-j6os.onrender.com'
+    },
     education: { entries: [] },
     skills: { categories: [] },
     personalDetails: {},
@@ -246,7 +250,6 @@ async function fetchGitHubProjects() {
                 repository &&
                 repository.private === false &&
                 !repository.fork &&
-                String(repository.name || '').toLowerCase() !== 'personal-portfolio' &&
                 !containsBlockedContent(repository)
             )
             .map((repository, index) => {
@@ -374,7 +377,12 @@ export async function fetchSiteContent() {
     ));
     return Object.fromEntries(sectionKeys.map((sectionKey, index) => {
         const data = snapshots[index].exists() ? snapshots[index].data() : null;
-        return [sectionKey, data && !containsBlockedContent(data) ? data : null];
+        return [
+            sectionKey,
+            data && !containsBlockedContent(data)
+                ? { ...initialSiteContent[sectionKey], ...data }
+                : initialSiteContent[sectionKey]
+        ];
     }));
 }
 
